@@ -1,0 +1,1196 @@
+{
+  "timestamp": "2026-12-18T11:55:48.310Z",
+  "totalCases": 54,
+  "positiveCases": 25,
+  "negativeCases": 29,
+  "truePositives": 25,
+  "falsePositives": 0,
+  "falseNegatives": 0,
+  "trueNegatives": 29,
+  "precision": 1,
+  "recall": 1,
+  "passed": true,
+  "resultsByDetector": [
+    {
+      "detectorGroup": "mock-data",
+      "totalCases": 12,
+      "truePositives": 5,
+      "falsePositives": 0,
+      "falseNegatives": 0,
+      "trueNegatives": 7,
+      "precision": 1,
+      "recall": 1
+    },
+    {
+      "detectorGroup": "hardcoded-data",
+      "totalCases": 12,
+      "truePositives": 5,
+      "falsePositives": 0,
+      "falseNegatives": 0,
+      "trueNegatives": 7,
+      "precision": 1,
+      "recall": 1
+    },
+    {
+      "detectorGroup": "placeholder-action",
+      "totalCases": 12,
+      "truePositives": 7,
+      "falsePositives": 0,
+      "falseNegatives": 0,
+      "trueNegatives": 5,
+      "precision": 1,
+      "recall": 1
+    },
+    {
+      "detectorGroup": "simulated-success",
+      "totalCases": 9,
+      "truePositives": 4,
+      "falsePositives": 0,
+      "falseNegatives": 0,
+      "trueNegatives": 5,
+      "precision": 1,
+      "recall": 1
+    },
+    {
+      "detectorGroup": "client-only-state",
+      "totalCases": 9,
+      "truePositives": 4,
+      "falsePositives": 0,
+      "falseNegatives": 0,
+      "trueNegatives": 5,
+      "precision": 1,
+      "recall": 1
+    }
+  ],
+  "fixtureChecks": [
+    {
+      "fixture": "suspicious-app",
+      "passed": true,
+      "totalFindings": 19,
+      "baselineTotalFindings": 19,
+      "missingExpected": [],
+      "unexpectedFindings": []
+    },
+    {
+      "fixture": "legitimate-app",
+      "passed": true,
+      "totalFindings": 0,
+      "baselineTotalFindings": 0,
+      "missingExpected": [],
+      "unexpectedFindings": []
+    }
+  ],
+  "failures": [],
+  "cases": [
+    {
+      "id": "eval-01",
+      "title": "Imported mock dataset in production UI component",
+      "category": "Imported mock datasets",
+      "detectorGroup": "mock-data",
+      "shouldReport": true,
+      "passed": true,
+      "outcomeType": "TP",
+      "expected": {
+        "classification": "MOCKED",
+        "ruleId": "NP-MOCK-001",
+        "severity": "high",
+        "confidence": "high"
+      },
+      "actualFindings": [
+        {
+          "ruleId": "NP-MOCK-001",
+          "classification": "MOCKED",
+          "severity": "high",
+          "confidence": "high",
+          "filePath": "src/components/TeamList.tsx",
+          "line": 1
+        }
+      ]
+    },
+    {
+      "id": "eval-02",
+      "title": "CommonJS require of fixture module in API route",
+      "category": "Imported mock datasets",
+      "detectorGroup": "mock-data",
+      "shouldReport": true,
+      "passed": true,
+      "outcomeType": "TP",
+      "expected": {
+        "classification": "MOCKED",
+        "ruleId": "NP-MOCK-001",
+        "severity": "high",
+        "confidence": "medium"
+      },
+      "actualFindings": [
+        {
+          "ruleId": "NP-MOCK-001",
+          "classification": "MOCKED",
+          "severity": "high",
+          "confidence": "medium",
+          "filePath": "src/app/api/orders/route.js",
+          "line": 1
+        },
+        {
+          "ruleId": "NP-MOCK-004",
+          "classification": "MOCKED",
+          "severity": "high",
+          "confidence": "medium",
+          "filePath": "src/app/api/orders/route.js",
+          "line": 2
+        }
+      ]
+    },
+    {
+      "id": "eval-03",
+      "title": "Faker synthetic data import in production component",
+      "category": "Imported mock datasets",
+      "detectorGroup": "mock-data",
+      "shouldReport": true,
+      "passed": true,
+      "outcomeType": "TP",
+      "expected": {
+        "classification": "MOCKED",
+        "ruleId": "NP-MOCK-002",
+        "severity": "high",
+        "confidence": "high"
+      },
+      "actualFindings": [
+        {
+          "ruleId": "NP-MOCK-002",
+          "classification": "MOCKED",
+          "severity": "high",
+          "confidence": "high",
+          "filePath": "src/components/CustomerCard.tsx",
+          "line": 1
+        }
+      ]
+    },
+    {
+      "id": "eval-04",
+      "title": "Static domain JSON dataset imported as backend replacement",
+      "category": "Imported mock datasets",
+      "detectorGroup": "mock-data",
+      "shouldReport": true,
+      "passed": true,
+      "outcomeType": "TP",
+      "expected": {
+        "classification": "MOCKED",
+        "ruleId": "NP-MOCK-003",
+        "severity": "high",
+        "confidence": "high"
+      },
+      "actualFindings": [
+        {
+          "ruleId": "NP-MOCK-003",
+          "classification": "MOCKED",
+          "severity": "high",
+          "confidence": "high",
+          "filePath": "src/components/Catalog.tsx",
+          "line": 1
+        }
+      ]
+    },
+    {
+      "id": "eval-05",
+      "title": "Fake authentication API route returning hardcoded mock JWT token",
+      "category": "Fake authentication responses",
+      "detectorGroup": "mock-data",
+      "shouldReport": true,
+      "passed": true,
+      "outcomeType": "TP",
+      "expected": {
+        "classification": "MOCKED",
+        "ruleId": "NP-MOCK-004",
+        "severity": "critical",
+        "confidence": "high"
+      },
+      "actualFindings": [
+        {
+          "ruleId": "NP-MOCK-004",
+          "classification": "MOCKED",
+          "severity": "critical",
+          "confidence": "high",
+          "filePath": "src/app/api/auth/login/route.ts",
+          "line": 2
+        }
+      ]
+    },
+    {
+      "id": "eval-06",
+      "title": "Test-only mock dataset inside __tests__ directory",
+      "category": "Test-only mock datasets",
+      "detectorGroup": "mock-data",
+      "shouldReport": false,
+      "passed": true,
+      "outcomeType": "TN",
+      "expected": {
+        "classification": null,
+        "ruleId": null,
+        "severity": null,
+        "confidence": null
+      },
+      "actualFindings": []
+    },
+    {
+      "id": "eval-07",
+      "title": "Test authentication fixture returning mock token inside .spec.ts",
+      "category": "Test authentication fixtures",
+      "detectorGroup": "mock-data",
+      "shouldReport": false,
+      "passed": true,
+      "outcomeType": "TN",
+      "expected": {
+        "classification": null,
+        "ruleId": null,
+        "severity": null,
+        "confidence": null
+      },
+      "actualFindings": []
+    },
+    {
+      "id": "eval-08",
+      "title": "Storybook stories file using mock data",
+      "category": "Test-only mock datasets",
+      "detectorGroup": "mock-data",
+      "shouldReport": false,
+      "passed": true,
+      "outcomeType": "TN",
+      "expected": {
+        "classification": null,
+        "ruleId": null,
+        "severity": null,
+        "confidence": null
+      },
+      "actualFindings": []
+    },
+    {
+      "id": "eval-09",
+      "title": "Demo/preview application directory excluded from production findings",
+      "category": "Test-only mock datasets",
+      "detectorGroup": "mock-data",
+      "shouldReport": false,
+      "passed": true,
+      "outcomeType": "TN",
+      "expected": {
+        "classification": null,
+        "ruleId": null,
+        "severity": null,
+        "confidence": null
+      },
+      "actualFindings": []
+    },
+    {
+      "id": "eval-10",
+      "title": "Legitimate i18n locale JSON import",
+      "category": "Legitimate static configuration",
+      "detectorGroup": "mock-data",
+      "shouldReport": false,
+      "passed": true,
+      "outcomeType": "TN",
+      "expected": {
+        "classification": null,
+        "ruleId": null,
+        "severity": null,
+        "confidence": null
+      },
+      "actualFindings": []
+    },
+    {
+      "id": "eval-11",
+      "title": "Real database-backed authentication API route",
+      "category": "Test authentication fixtures",
+      "detectorGroup": "mock-data",
+      "shouldReport": false,
+      "passed": true,
+      "outcomeType": "TN",
+      "expected": {
+        "classification": null,
+        "ruleId": null,
+        "severity": null,
+        "confidence": null
+      },
+      "actualFindings": []
+    },
+    {
+      "id": "eval-12",
+      "title": "Mock import gated behind NODE_ENV === test guard",
+      "category": "Test-only mock datasets",
+      "detectorGroup": "mock-data",
+      "shouldReport": false,
+      "passed": true,
+      "outcomeType": "TN",
+      "expected": {
+        "classification": null,
+        "ruleId": null,
+        "severity": null,
+        "confidence": null
+      },
+      "actualFindings": []
+    },
+    {
+      "id": "eval-13",
+      "title": "Hardcoded dashboard KPI metrics array",
+      "category": "Hardcoded dashboard data",
+      "detectorGroup": "hardcoded-data",
+      "shouldReport": true,
+      "passed": true,
+      "outcomeType": "TP",
+      "expected": {
+        "classification": "HARDCODED",
+        "ruleId": "NP-HARD-001",
+        "severity": "high",
+        "confidence": "high"
+      },
+      "actualFindings": [
+        {
+          "ruleId": "NP-HARD-001",
+          "classification": "HARDCODED",
+          "severity": "high",
+          "confidence": "high",
+          "filePath": "src/components/Overview.tsx",
+          "line": 1
+        }
+      ]
+    },
+    {
+      "id": "eval-14",
+      "title": "Hardcoded StatCard JSX props",
+      "category": "Hardcoded dashboard data",
+      "detectorGroup": "hardcoded-data",
+      "shouldReport": true,
+      "passed": true,
+      "outcomeType": "TP",
+      "expected": {
+        "classification": "HARDCODED",
+        "ruleId": "NP-HARD-001",
+        "severity": "high",
+        "confidence": "high"
+      },
+      "actualFindings": [
+        {
+          "ruleId": "NP-HARD-001",
+          "classification": "HARDCODED",
+          "severity": "high",
+          "confidence": "high",
+          "filePath": "src/components/KpiRow.tsx",
+          "line": 2
+        }
+      ]
+    },
+    {
+      "id": "eval-15",
+      "title": "Hardcoded time-series chart dataset",
+      "category": "Hardcoded chart datasets",
+      "detectorGroup": "hardcoded-data",
+      "shouldReport": true,
+      "passed": true,
+      "outcomeType": "TP",
+      "expected": {
+        "classification": "HARDCODED",
+        "ruleId": "NP-HARD-004",
+        "severity": "high",
+        "confidence": "high"
+      },
+      "actualFindings": [
+        {
+          "ruleId": "NP-HARD-004",
+          "classification": "HARDCODED",
+          "severity": "high",
+          "confidence": "high",
+          "filePath": "src/components/RevenueChart.tsx",
+          "line": 1
+        }
+      ]
+    },
+    {
+      "id": "eval-16",
+      "title": "Static domain collection of orders rendered in UI",
+      "category": "Hardcoded dashboard data",
+      "detectorGroup": "hardcoded-data",
+      "shouldReport": true,
+      "passed": true,
+      "outcomeType": "TP",
+      "expected": {
+        "classification": "HARDCODED",
+        "ruleId": "NP-HARD-002",
+        "severity": "high",
+        "confidence": "high"
+      },
+      "actualFindings": [
+        {
+          "ruleId": "NP-HARD-002",
+          "classification": "HARDCODED",
+          "severity": "high",
+          "confidence": "high",
+          "filePath": "src/components/OrdersTable.tsx",
+          "line": 1
+        }
+      ]
+    },
+    {
+      "id": "eval-17",
+      "title": "Placeholder user profile object in component state",
+      "category": "Hardcoded dashboard data",
+      "detectorGroup": "hardcoded-data",
+      "shouldReport": true,
+      "passed": true,
+      "outcomeType": "TP",
+      "expected": {
+        "classification": "HARDCODED",
+        "ruleId": "NP-HARD-003",
+        "severity": "high",
+        "confidence": "high"
+      },
+      "actualFindings": [
+        {
+          "ruleId": "NP-HARD-003",
+          "classification": "HARDCODED",
+          "severity": "high",
+          "confidence": "high",
+          "filePath": "src/components/AccountBadge.tsx",
+          "line": 3
+        }
+      ]
+    },
+    {
+      "id": "eval-18",
+      "title": "Legitimate application constants and limits",
+      "category": "Legitimate static configuration",
+      "detectorGroup": "hardcoded-data",
+      "shouldReport": false,
+      "passed": true,
+      "outcomeType": "TN",
+      "expected": {
+        "classification": null,
+        "ruleId": null,
+        "severity": null,
+        "confidence": null
+      },
+      "actualFindings": []
+    },
+    {
+      "id": "eval-19",
+      "title": "Legitimate navigation links and dropdown options inside component",
+      "category": "Legitimate static configuration",
+      "detectorGroup": "hardcoded-data",
+      "shouldReport": false,
+      "passed": true,
+      "outcomeType": "TN",
+      "expected": {
+        "classification": null,
+        "ruleId": null,
+        "severity": null,
+        "confidence": null
+      },
+      "actualFindings": []
+    },
+    {
+      "id": "eval-20",
+      "title": "Legitimate table column definitions",
+      "category": "Legitimate static configuration",
+      "detectorGroup": "hardcoded-data",
+      "shouldReport": false,
+      "passed": true,
+      "outcomeType": "TN",
+      "expected": {
+        "classification": null,
+        "ruleId": null,
+        "severity": null,
+        "confidence": null
+      },
+      "actualFindings": []
+    },
+    {
+      "id": "eval-21",
+      "title": "Static marketing illustrations and feature cards",
+      "category": "Static marketing illustrations",
+      "detectorGroup": "hardcoded-data",
+      "shouldReport": false,
+      "passed": true,
+      "outcomeType": "TN",
+      "expected": {
+        "classification": null,
+        "ruleId": null,
+        "severity": null,
+        "confidence": null
+      },
+      "actualFindings": []
+    },
+    {
+      "id": "eval-22",
+      "title": "Static marketing pricing plans and FAQs",
+      "category": "Static marketing illustrations",
+      "detectorGroup": "hardcoded-data",
+      "shouldReport": false,
+      "passed": true,
+      "outcomeType": "TN",
+      "expected": {
+        "classification": null,
+        "ruleId": null,
+        "severity": null,
+        "confidence": null
+      },
+      "actualFindings": []
+    },
+    {
+      "id": "eval-23",
+      "title": "Empty initial form state object",
+      "category": "Legitimate static configuration",
+      "detectorGroup": "hardcoded-data",
+      "shouldReport": false,
+      "passed": true,
+      "outcomeType": "TN",
+      "expected": {
+        "classification": null,
+        "ruleId": null,
+        "severity": null,
+        "confidence": null
+      },
+      "actualFindings": []
+    },
+    {
+      "id": "eval-24",
+      "title": "Chart color palette configuration",
+      "category": "Legitimate static configuration",
+      "detectorGroup": "hardcoded-data",
+      "shouldReport": false,
+      "passed": true,
+      "outcomeType": "TN",
+      "expected": {
+        "classification": null,
+        "ruleId": null,
+        "severity": null,
+        "confidence": null
+      },
+      "actualFindings": []
+    },
+    {
+      "id": "eval-25",
+      "title": "Empty form onSubmit handler calling only preventDefault",
+      "category": "Empty event handlers",
+      "detectorGroup": "placeholder-action",
+      "shouldReport": true,
+      "passed": true,
+      "outcomeType": "TP",
+      "expected": {
+        "classification": "PLACEHOLDER",
+        "ruleId": "NP-ACT-001",
+        "severity": "high",
+        "confidence": "high"
+      },
+      "actualFindings": [
+        {
+          "ruleId": "NP-ACT-001",
+          "classification": "PLACEHOLDER",
+          "severity": "high",
+          "confidence": "high",
+          "filePath": "src/components/Newsletter.tsx",
+          "line": 1
+        }
+      ]
+    },
+    {
+      "id": "eval-26",
+      "title": "Empty onClick arrow handler",
+      "category": "Empty event handlers",
+      "detectorGroup": "placeholder-action",
+      "shouldReport": true,
+      "passed": true,
+      "outcomeType": "TP",
+      "expected": {
+        "classification": "PLACEHOLDER",
+        "ruleId": "NP-ACT-001",
+        "severity": "medium",
+        "confidence": "high"
+      },
+      "actualFindings": [
+        {
+          "ruleId": "NP-ACT-001",
+          "classification": "PLACEHOLDER",
+          "severity": "medium",
+          "confidence": "high",
+          "filePath": "src/components/Toolbar.tsx",
+          "line": 1
+        }
+      ]
+    },
+    {
+      "id": "eval-27",
+      "title": "Console-only event handler",
+      "category": "Empty event handlers",
+      "detectorGroup": "placeholder-action",
+      "shouldReport": true,
+      "passed": true,
+      "outcomeType": "TP",
+      "expected": {
+        "classification": "PLACEHOLDER",
+        "ruleId": "NP-ACT-002",
+        "severity": "high",
+        "confidence": "high"
+      },
+      "actualFindings": [
+        {
+          "ruleId": "NP-ACT-002",
+          "classification": "PLACEHOLDER",
+          "severity": "high",
+          "confidence": "high",
+          "filePath": "src/components/ShareButton.tsx",
+          "line": 2
+        }
+      ]
+    },
+    {
+      "id": "eval-28",
+      "title": "Alert-only placeholder handler",
+      "category": "Empty event handlers",
+      "detectorGroup": "placeholder-action",
+      "shouldReport": true,
+      "passed": true,
+      "outcomeType": "TP",
+      "expected": {
+        "classification": "PLACEHOLDER",
+        "ruleId": "NP-ACT-003",
+        "severity": "high",
+        "confidence": "high"
+      },
+      "actualFindings": [
+        {
+          "ruleId": "NP-ACT-003",
+          "classification": "PLACEHOLDER",
+          "severity": "high",
+          "confidence": "high",
+          "filePath": "src/components/ReportExport.tsx",
+          "line": 2
+        }
+      ]
+    },
+    {
+      "id": "eval-29",
+      "title": "Placeholder TODO handler with no functional statements",
+      "category": "Placeholder TODO handlers",
+      "detectorGroup": "placeholder-action",
+      "shouldReport": true,
+      "passed": true,
+      "outcomeType": "TP",
+      "expected": {
+        "classification": "PLACEHOLDER",
+        "ruleId": "NP-ACT-004",
+        "severity": "high",
+        "confidence": "high"
+      },
+      "actualFindings": [
+        {
+          "ruleId": "NP-ACT-004",
+          "classification": "PLACEHOLDER",
+          "severity": "high",
+          "confidence": "high",
+          "filePath": "src/components/SyncControl.tsx",
+          "line": 3
+        }
+      ]
+    },
+    {
+      "id": "eval-30",
+      "title": "Function throwing explicit Not implemented error",
+      "category": "Placeholder TODO handlers",
+      "detectorGroup": "placeholder-action",
+      "shouldReport": true,
+      "passed": true,
+      "outcomeType": "TP",
+      "expected": {
+        "classification": "PLACEHOLDER",
+        "ruleId": "NP-ACT-004",
+        "severity": "high",
+        "confidence": "high"
+      },
+      "actualFindings": [
+        {
+          "ruleId": "NP-ACT-004",
+          "classification": "PLACEHOLDER",
+          "severity": "high",
+          "confidence": "high",
+          "filePath": "src/app/api/webhook/route.ts",
+          "line": 2
+        }
+      ]
+    },
+    {
+      "id": "eval-31",
+      "title": "Hardcoded disabled Coming soon button",
+      "category": "Placeholder TODO handlers",
+      "detectorGroup": "placeholder-action",
+      "shouldReport": true,
+      "passed": true,
+      "outcomeType": "TP",
+      "expected": {
+        "classification": "PLACEHOLDER",
+        "ruleId": "NP-ACT-005",
+        "severity": "medium",
+        "confidence": "high"
+      },
+      "actualFindings": [
+        {
+          "ruleId": "NP-ACT-005",
+          "classification": "PLACEHOLDER",
+          "severity": "medium",
+          "confidence": "high",
+          "filePath": "src/components/SsoButton.tsx",
+          "line": 1
+        }
+      ]
+    },
+    {
+      "id": "eval-32",
+      "title": "Delegated destructured parent callback handler",
+      "category": "Delegated event handlers",
+      "detectorGroup": "placeholder-action",
+      "shouldReport": false,
+      "passed": true,
+      "outcomeType": "TN",
+      "expected": {
+        "classification": null,
+        "ruleId": null,
+        "severity": null,
+        "confidence": null
+      },
+      "actualFindings": []
+    },
+    {
+      "id": "eval-33",
+      "title": "Delegated props.onSubmit callback via React.memo wrapper",
+      "category": "Delegated event handlers",
+      "detectorGroup": "placeholder-action",
+      "shouldReport": false,
+      "passed": true,
+      "outcomeType": "TN",
+      "expected": {
+        "classification": null,
+        "ruleId": null,
+        "severity": null,
+        "confidence": null
+      },
+      "actualFindings": []
+    },
+    {
+      "id": "eval-34",
+      "title": "Modal content wrapper using e.stopPropagation()",
+      "category": "Delegated event handlers",
+      "detectorGroup": "placeholder-action",
+      "shouldReport": false,
+      "passed": true,
+      "outcomeType": "TN",
+      "expected": {
+        "classification": null,
+        "ruleId": null,
+        "severity": null,
+        "confidence": null
+      },
+      "actualFindings": []
+    },
+    {
+      "id": "eval-35",
+      "title": "Default parameter no-op callback fallback",
+      "category": "Delegated event handlers",
+      "detectorGroup": "placeholder-action",
+      "shouldReport": false,
+      "passed": true,
+      "outcomeType": "TN",
+      "expected": {
+        "classification": null,
+        "ruleId": null,
+        "severity": null,
+        "confidence": null
+      },
+      "actualFindings": []
+    },
+    {
+      "id": "eval-36",
+      "title": "UI primitive button forwarding {...props}",
+      "category": "Delegated event handlers",
+      "detectorGroup": "placeholder-action",
+      "shouldReport": false,
+      "passed": true,
+      "outcomeType": "TN",
+      "expected": {
+        "classification": null,
+        "ruleId": null,
+        "severity": null,
+        "confidence": null
+      },
+      "actualFindings": []
+    },
+    {
+      "id": "eval-37",
+      "title": "Simulated payment confirmation with setTimeout and fake TXN ID",
+      "category": "Simulated payment confirmations",
+      "detectorGroup": "simulated-success",
+      "shouldReport": true,
+      "passed": true,
+      "outcomeType": "TP",
+      "expected": {
+        "classification": "MOCKED",
+        "ruleId": "NP-SIM-003",
+        "severity": "critical",
+        "confidence": "high"
+      },
+      "actualFindings": [
+        {
+          "ruleId": "NP-SIM-003",
+          "classification": "MOCKED",
+          "severity": "critical",
+          "confidence": "high",
+          "filePath": "src/components/PayModal.tsx",
+          "line": 6
+        }
+      ]
+    },
+    {
+      "id": "eval-38",
+      "title": "Simulated auth login handler setting authenticated state locally",
+      "category": "Fake authentication responses",
+      "detectorGroup": "simulated-success",
+      "shouldReport": true,
+      "passed": true,
+      "outcomeType": "TP",
+      "expected": {
+        "classification": "MOCKED",
+        "ruleId": "NP-SIM-004",
+        "severity": "critical",
+        "confidence": "high"
+      },
+      "actualFindings": [
+        {
+          "ruleId": "NP-SIM-004",
+          "classification": "MOCKED",
+          "severity": "critical",
+          "confidence": "high",
+          "filePath": "src/components/LoginBox.tsx",
+          "line": 4
+        }
+      ]
+    },
+    {
+      "id": "eval-39",
+      "title": "Promise-wrapped setTimeout simulating async API loading delay",
+      "category": "Simulated payment confirmations",
+      "detectorGroup": "simulated-success",
+      "shouldReport": true,
+      "passed": true,
+      "outcomeType": "TP",
+      "expected": {
+        "classification": "SUSPICIOUS",
+        "ruleId": "NP-SIM-001",
+        "severity": "high",
+        "confidence": "high"
+      },
+      "actualFindings": [
+        {
+          "ruleId": "NP-SIM-001",
+          "classification": "SUSPICIOUS",
+          "severity": "high",
+          "confidence": "high",
+          "filePath": "src/services/reportService.ts",
+          "line": 2
+        }
+      ]
+    },
+    {
+      "id": "eval-40",
+      "title": "setTimeout setting form submitted success state without API call",
+      "category": "Simulated payment confirmations",
+      "detectorGroup": "simulated-success",
+      "shouldReport": true,
+      "passed": true,
+      "outcomeType": "TP",
+      "expected": {
+        "classification": "SUSPICIOUS",
+        "ruleId": "NP-SIM-001",
+        "severity": "high",
+        "confidence": "high"
+      },
+      "actualFindings": [
+        {
+          "ruleId": "NP-SIM-001",
+          "classification": "SUSPICIOUS",
+          "severity": "high",
+          "confidence": "high",
+          "filePath": "src/components/FeedbackForm.tsx",
+          "line": 6
+        },
+        {
+          "ruleId": "NP-STATE-001",
+          "classification": "CLIENT_ONLY",
+          "severity": "medium",
+          "confidence": "medium",
+          "filePath": "src/components/FeedbackForm.tsx",
+          "line": 6
+        }
+      ]
+    },
+    {
+      "id": "eval-41",
+      "title": "Legitimate search debounce timer with clearTimeout",
+      "category": "Legitimate debounce timers",
+      "detectorGroup": "simulated-success",
+      "shouldReport": false,
+      "passed": true,
+      "outcomeType": "TN",
+      "expected": {
+        "classification": null,
+        "ruleId": null,
+        "severity": null,
+        "confidence": null
+      },
+      "actualFindings": []
+    },
+    {
+      "id": "eval-42",
+      "title": "Legitimate clipboard copy badge auto-dismiss timer",
+      "category": "Legitimate debounce timers",
+      "detectorGroup": "simulated-success",
+      "shouldReport": false,
+      "passed": true,
+      "outcomeType": "TN",
+      "expected": {
+        "classification": null,
+        "ruleId": null,
+        "severity": null,
+        "confidence": null
+      },
+      "actualFindings": []
+    },
+    {
+      "id": "eval-43",
+      "title": "Legitimate Stripe payment confirmation integration",
+      "category": "Legitimate payment integrations",
+      "detectorGroup": "simulated-success",
+      "shouldReport": false,
+      "passed": true,
+      "outcomeType": "TN",
+      "expected": {
+        "classification": null,
+        "ruleId": null,
+        "severity": null,
+        "confidence": null
+      },
+      "actualFindings": []
+    },
+    {
+      "id": "eval-44",
+      "title": "Legitimate checkout calling imported payment helper module",
+      "category": "Legitimate payment integrations",
+      "detectorGroup": "simulated-success",
+      "shouldReport": false,
+      "passed": true,
+      "outcomeType": "TN",
+      "expected": {
+        "classification": null,
+        "ruleId": null,
+        "severity": null,
+        "confidence": null
+      },
+      "actualFindings": []
+    },
+    {
+      "id": "eval-45",
+      "title": "Legitimate auth login calling imported auth helper",
+      "category": "Test authentication fixtures",
+      "detectorGroup": "simulated-success",
+      "shouldReport": false,
+      "passed": true,
+      "outcomeType": "TN",
+      "expected": {
+        "classification": null,
+        "ruleId": null,
+        "severity": null,
+        "confidence": null
+      },
+      "actualFindings": []
+    },
+    {
+      "id": "eval-46",
+      "title": "Local-only profile update modifying only React state",
+      "category": "Local-only state changes",
+      "detectorGroup": "client-only-state",
+      "shouldReport": true,
+      "passed": true,
+      "outcomeType": "TP",
+      "expected": {
+        "classification": "CLIENT_ONLY",
+        "ruleId": "NP-STATE-002",
+        "severity": "high",
+        "confidence": "medium"
+      },
+      "actualFindings": [
+        {
+          "ruleId": "NP-STATE-002",
+          "classification": "CLIENT_ONLY",
+          "severity": "high",
+          "confidence": "medium",
+          "filePath": "src/components/EditProfile.tsx",
+          "line": 6
+        }
+      ]
+    },
+    {
+      "id": "eval-47",
+      "title": "Local-only form submission appending to in-memory React array",
+      "category": "Local-only state changes",
+      "detectorGroup": "client-only-state",
+      "shouldReport": true,
+      "passed": true,
+      "outcomeType": "TP",
+      "expected": {
+        "classification": "CLIENT_ONLY",
+        "ruleId": "NP-STATE-001",
+        "severity": "medium",
+        "confidence": "medium"
+      },
+      "actualFindings": [
+        {
+          "ruleId": "NP-STATE-001",
+          "classification": "CLIENT_ONLY",
+          "severity": "medium",
+          "confidence": "medium",
+          "filePath": "src/components/TodoCreate.tsx",
+          "line": 6
+        }
+      ]
+    },
+    {
+      "id": "eval-48",
+      "title": "Fake file upload creating only browser-local URL.createObjectURL preview",
+      "category": "Fake upload previews",
+      "detectorGroup": "client-only-state",
+      "shouldReport": true,
+      "passed": true,
+      "outcomeType": "TP",
+      "expected": {
+        "classification": "CLIENT_ONLY",
+        "ruleId": "NP-STATE-003",
+        "severity": "high",
+        "confidence": "high"
+      },
+      "actualFindings": [
+        {
+          "ruleId": "NP-STATE-003",
+          "classification": "CLIENT_ONLY",
+          "severity": "high",
+          "confidence": "high",
+          "filePath": "src/components/PhotoDropzone.tsx",
+          "line": 6
+        }
+      ]
+    },
+    {
+      "id": "eval-49",
+      "title": "Fake file upload using FileReader.readAsDataURL without upload request",
+      "category": "Fake upload previews",
+      "detectorGroup": "client-only-state",
+      "shouldReport": true,
+      "passed": true,
+      "outcomeType": "TP",
+      "expected": {
+        "classification": "CLIENT_ONLY",
+        "ruleId": "NP-STATE-003",
+        "severity": "high",
+        "confidence": "high"
+      },
+      "actualFindings": [
+        {
+          "ruleId": "NP-STATE-003",
+          "classification": "CLIENT_ONLY",
+          "severity": "high",
+          "confidence": "high",
+          "filePath": "src/components/DocReader.tsx",
+          "line": 7
+        }
+      ]
+    },
+    {
+      "id": "eval-50",
+      "title": "Form with actual API fetch persistence",
+      "category": "Forms with actual API persistence",
+      "detectorGroup": "client-only-state",
+      "shouldReport": false,
+      "passed": true,
+      "outcomeType": "TN",
+      "expected": {
+        "classification": null,
+        "ruleId": null,
+        "severity": null,
+        "confidence": null
+      },
+      "actualFindings": []
+    },
+    {
+      "id": "eval-51",
+      "title": "Profile form calling API hidden behind imported helper function",
+      "category": "Forms with actual API persistence",
+      "detectorGroup": "client-only-state",
+      "shouldReport": false,
+      "passed": true,
+      "outcomeType": "TN",
+      "expected": {
+        "classification": null,
+        "ruleId": null,
+        "severity": null,
+        "confidence": null
+      },
+      "actualFindings": []
+    },
+    {
+      "id": "eval-52",
+      "title": "Preview followed by real FormData upload in same component",
+      "category": "Preview followed by real upload",
+      "detectorGroup": "client-only-state",
+      "shouldReport": false,
+      "passed": true,
+      "outcomeType": "TN",
+      "expected": {
+        "classification": null,
+        "ruleId": null,
+        "severity": null,
+        "confidence": null
+      },
+      "actualFindings": []
+    },
+    {
+      "id": "eval-53",
+      "title": "Preview followed by imported upload helper",
+      "category": "Preview followed by real upload",
+      "detectorGroup": "client-only-state",
+      "shouldReport": false,
+      "passed": true,
+      "outcomeType": "TN",
+      "expected": {
+        "classification": null,
+        "ruleId": null,
+        "severity": null,
+        "confidence": null
+      },
+      "actualFindings": []
+    },
+    {
+      "id": "eval-54",
+      "title": "React state persisted to localStorage via useEffect",
+      "category": "Forms with actual API persistence",
+      "detectorGroup": "client-only-state",
+      "shouldReport": false,
+      "passed": true,
+      "outcomeType": "TN",
+      "expected": {
+        "classification": null,
+        "ruleId": null,
+        "severity": null,
+        "confidence": null
+      },
+      "actualFindings": []
+    }
+  ],
+  "limitations": [
+    "Precision and recall metrics reflect performance on the curated 54-case synthetic evaluation benchmark and two sample fixtures only; they do not establish production accuracy on unseen real-world repositories.",
+    "Static analysis inspects TypeScript/JavaScript ASTs without executing runtime network requests, state stores, or database queries.",
+    "Cross-file persistence tracing is currently bounded to 1-hop imported helpers and prop callbacks within components."
+  ]
+}

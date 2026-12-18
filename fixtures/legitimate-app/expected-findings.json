@@ -1,0 +1,5 @@
+{
+  "fixture": "legitimate-app",
+  "expectedFindings": [],
+  "notes": "Legitimate constants, config, test fixtures, demo files, static marketing/pricing content, normal UI state, and real API integrations must produce 0 findings."
+}

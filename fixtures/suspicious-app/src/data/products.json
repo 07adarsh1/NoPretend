@@ -1,0 +1,5 @@
+[
+  { "id": "prod_1", "name": "Pro Analytics Suite", "sku": "SKU-101", "price": 99, "stock": 42 },
+  { "id": "prod_2", "name": "Enterprise Security Pack", "sku": "SKU-102", "price": 299, "stock": 15 },
+  { "id": "prod_3", "name": "Developer Seat", "sku": "SKU-103", "price": 29, "stock": 120 }
+]

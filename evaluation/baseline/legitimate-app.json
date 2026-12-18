@@ -1,0 +1,118 @@
+{
+  "tool": {
+    "name": "nopretend",
+    "version": "0.1.0",
+    "phase": "phase-1-static"
+  },
+  "targetPath": "D:\\DataThread\\fixtures\\legitimate-app",
+  "timestamp": "2026-12-18T10:48:54.181Z",
+  "config": {
+    "exclude": [
+      "**/node_modules/**",
+      "**/dist/**",
+      "**/build/**",
+      "**/coverage/**",
+      "**/.next/**",
+      "**/.nuxt/**",
+      "**/.svelte-kit/**",
+      "**/.turbo/**",
+      "**/.git/**",
+      "**/out/**",
+      "**/*.d.ts",
+      "**/*.min.js",
+      "**/*.min.mjs",
+      "**/*.bundle.js",
+      "**/__generated__/**",
+      "**/*.generated.*",
+      "**/*.gen.*"
+    ],
+    "include": [
+      "**/*.ts",
+      "**/*.tsx",
+      "**/*.js",
+      "**/*.jsx",
+      "**/*.mjs",
+      "**/*.cjs",
+      "**/*.json"
+    ],
+    "testPaths": [
+      "**/*.test.*",
+      "**/*.spec.*",
+      "**/__tests__/**",
+      "**/__mocks__/**",
+      "**/test/**",
+      "**/tests/**",
+      "**/e2e/**",
+      "**/cypress/**",
+      "**/playwright/**",
+      "**/*.stories.*",
+      "**/*.story.*",
+      "**/vitest.setup.*",
+      "**/jest.setup.*"
+    ],
+    "demoPaths": [
+      "**/demo/**",
+      "**/demos/**",
+      "**/example/**",
+      "**/examples/**",
+      "**/seed/**",
+      "**/seeds/**",
+      "**/storybook/**",
+      "**/.storybook/**"
+    ],
+    "configPaths": [
+      "**/config/**",
+      "**/constants/**",
+      "**/theme/**",
+      "**/themes/**",
+      "**/styles/**",
+      "**/i18n/**",
+      "**/locales/**",
+      "**/translations/**",
+      "**/tailwind.config.*",
+      "**/next.config.*",
+      "**/vite.config.*",
+      "**/vitest.config.*",
+      "**/tsconfig.json",
+      "**/package.json",
+      "**/package-lock.json",
+      "**/eslint.config.*"
+    ],
+    "disabledRules": [],
+    "minSeverity": "low",
+    "maxFindingsPerRulePerFile": 5,
+    "includeDemoFiles": false,
+    "includeTestFiles": false
+  },
+  "summary": {
+    "totalFilesDiscovered": 17,
+    "filesScanned": 12,
+    "filesSkipped": 3,
+    "testFilesIgnored": 2,
+    "demoFilesIgnored": 1,
+    "totalFindings": 0,
+    "byClassification": {
+      "MOCKED": 0,
+      "HARDCODED": 0,
+      "PLACEHOLDER": 0,
+      "CLIENT_ONLY": 0,
+      "SUSPICIOUS": 0,
+      "UNVERIFIED": 0
+    },
+    "bySeverity": {
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "byConfidence": {
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "durationMs": 148
+  },
+  "findings": [],
+  "errors": [],
+  "warnings": []
+}

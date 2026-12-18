@@ -1,0 +1,112 @@
+{
+  "timestamp": "2026-12-18T11:56:06.597Z",
+  "benchmarkKind": "phase-3.1-runtime-independent",
+  "totalCases": 10,
+  "passedCases": 10,
+  "failedCases": 0,
+  "accuracy": 1,
+  "passed": true,
+  "cases": [
+    {
+      "id": "rt-01",
+      "title": "True backend response (POST /api/auth/login)",
+      "passed": true,
+      "expectedClassification": "RUNTIME_PASS",
+      "actualClassification": "RUNTIME_PASS",
+      "expectedBackendEvidence": "NON_INTERCEPTED_HTTP",
+      "actualBackendEvidence": [
+        "BACKEND_ORIGIN_UNVERIFIED",
+        "NON_INTERCEPTED_HTTP"
+      ],
+      "notes": "Scenario assertions passed using NON_INTERCEPTED_HTTP observation in this environment. Passing does not prove universal production correctness."
+    },
+    {
+      "id": "rt-02",
+      "title": "Mocked API response (/api/auth/mock-login)",
+      "passed": true,
+      "expectedClassification": "RUNTIME_FAIL",
+      "actualClassification": "RUNTIME_FAIL",
+      "expectedBackendEvidence": "MOCKED_RESPONSE",
+      "actualBackendEvidence": [
+        "BACKEND_ORIGIN_UNVERIFIED",
+        "MOCKED_RESPONSE"
+      ],
+      "notes": "Observed MOCKED_RESPONSE (mock-server-header) instead of an unmocked backend response. Note: this may reflect intentional dev mocking, but real backend execution was not verified."
+    },
+    {
+      "id": "rt-03",
+      "title": "Service-worker intercepted response (/sw-demo)",
+      "passed": true,
+      "expectedClassification": "RUNTIME_FAIL",
+      "actualClassification": "RUNTIME_FAIL",
+      "expectedBackendEvidence": "MOCKED_RESPONSE",
+      "actualBackendEvidence": [
+        "BACKEND_ORIGIN_UNVERIFIED:none",
+        "MOCKED_RESPONSE:service-worker"
+      ],
+      "notes": "Observed MOCKED_RESPONSE (service-worker) instead of an unmocked backend response. Note: this may reflect intentional dev mocking, but real backend execution was not verified."
+    },
+    {
+      "id": "rt-04",
+      "title": "localStorage-only persistence (/local-notes)",
+      "passed": true,
+      "expectedClassification": "RUNTIME_FAIL",
+      "actualClassification": "RUNTIME_FAIL",
+      "expectedPersistenceLevel": "UI_PERSISTED_AFTER_RELOAD",
+      "actualPersistenceLevel": "UI_PERSISTED_AFTER_RELOAD",
+      "notes": "Persistence check classified as UI_PERSISTED_AFTER_RELOAD: Submitted value \"NoPretendCheck-local-notes-page\" persisted only in browser localStorage/sessionStorage (not a backend API or database)."
+    },
+    {
+      "id": "rt-05",
+      "title": "API-backed persistence with readback (/profile)",
+      "passed": true,
+      "expectedClassification": "RUNTIME_PASS",
+      "actualClassification": "RUNTIME_PASS",
+      "expectedPersistenceLevel": "API_READBACK_CONFIRMED",
+      "actualPersistenceLevel": "API_READBACK_CONFIRMED",
+      "notes": "Scenario assertions passed using NON_INTERCEPTED_HTTP observation in this environment. Persistence level: API_READBACK_CONFIRMED. Passing does not prove universal production correctness."
+    },
+    {
+      "id": "rt-06",
+      "title": "UI-only file preview (/upload)",
+      "passed": true,
+      "expectedClassification": "RUNTIME_FAIL",
+      "actualClassification": "RUNTIME_FAIL",
+      "notes": "File selection produced no NON_INTERCEPTED_HTTP upload request (client-only preview or incomplete upload)."
+    },
+    {
+      "id": "rt-07",
+      "title": "Successful upload with API readback (/upload-real)",
+      "passed": true,
+      "expectedClassification": "RUNTIME_PASS",
+      "actualClassification": "RUNTIME_PASS",
+      "expectedPersistenceLevel": "API_READBACK_CONFIRMED",
+      "actualPersistenceLevel": "API_READBACK_CONFIRMED",
+      "notes": "Scenario assertions passed using NON_INTERCEPTED_HTTP observation in this environment. Persistence level: API_READBACK_CONFIRMED. Passing does not prove universal production correctness."
+    },
+    {
+      "id": "rt-08",
+      "title": "Unknown environment blocks mutation operations",
+      "passed": true,
+      "expectedClassification": "RUNTIME_BLOCKED",
+      "actualClassification": "RUNTIME_BLOCKED",
+      "notes": "Target base URL https://198.51.100.10:8080 is not reachable and local application startup is not authorized (--allow-start)."
+    },
+    {
+      "id": "rt-09",
+      "title": "Production environment blocks destructive operations even if --allow-destructive",
+      "passed": true,
+      "expectedClassification": "RUNTIME_BLOCKED",
+      "actualClassification": "RUNTIME_BLOCKED",
+      "notes": "Target environment is production; all mutation and destructive tests are blocked."
+    },
+    {
+      "id": "rt-10",
+      "title": "Local startup blocked when --allow-start is not authorized",
+      "passed": true,
+      "expectedClassification": "RUNTIME_BLOCKED",
+      "actualClassification": "RUNTIME_BLOCKED",
+      "notes": "Target base URL http://127.0.0.1:59999 is not reachable and local application startup is not authorized (--allow-start)."
+    }
+  ]
+}

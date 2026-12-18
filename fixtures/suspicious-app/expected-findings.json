@@ -1,0 +1,113 @@
+{
+  "fixture": "suspicious-app",
+  "expectedFindings": [
+    {
+      "ruleId": "NP-MOCK-004",
+      "classification": "MOCKED",
+      "filePath": "src/app/api/auth/login/route.ts",
+      "line": 5
+    },
+    {
+      "ruleId": "NP-SIM-003",
+      "classification": "MOCKED",
+      "filePath": "src/components/CheckoutForm.tsx",
+      "line": 12
+    },
+    {
+      "ruleId": "NP-ACT-004",
+      "classification": "PLACEHOLDER",
+      "filePath": "src/app/api/export/route.ts",
+      "line": 3
+    },
+    {
+      "ruleId": "NP-HARD-001",
+      "classification": "HARDCODED",
+      "filePath": "src/components/AnalyticsDashboard.tsx",
+      "line": 3
+    },
+    {
+      "ruleId": "NP-HARD-004",
+      "classification": "HARDCODED",
+      "filePath": "src/components/AnalyticsDashboard.tsx",
+      "line": 9
+    },
+    {
+      "ruleId": "NP-STATE-003",
+      "classification": "CLIENT_ONLY",
+      "filePath": "src/components/AvatarUpload.tsx",
+      "line": 10
+    },
+    {
+      "ruleId": "NP-ACT-001",
+      "classification": "PLACEHOLDER",
+      "filePath": "src/components/ContactForm.tsx",
+      "line": 9
+    },
+    {
+      "ruleId": "NP-ACT-002",
+      "classification": "PLACEHOLDER",
+      "filePath": "src/components/InviteTeamModal.tsx",
+      "line": 6
+    },
+    {
+      "ruleId": "NP-HARD-002",
+      "classification": "HARDCODED",
+      "filePath": "src/components/NotificationsPanel.tsx",
+      "line": 3
+    },
+    {
+      "ruleId": "NP-ACT-003",
+      "classification": "PLACEHOLDER",
+      "filePath": "src/components/NotificationsPanel.tsx",
+      "line": 12
+    },
+    {
+      "ruleId": "NP-MOCK-003",
+      "classification": "MOCKED",
+      "filePath": "src/components/ProductCatalog.tsx",
+      "line": 2
+    },
+    {
+      "ruleId": "NP-HARD-003",
+      "classification": "HARDCODED",
+      "filePath": "src/components/ProfileSettings.tsx",
+      "line": 4
+    },
+    {
+      "ruleId": "NP-STATE-002",
+      "classification": "CLIENT_ONLY",
+      "filePath": "src/components/ProfileSettings.tsx",
+      "line": 13
+    },
+    {
+      "ruleId": "NP-MOCK-002",
+      "classification": "MOCKED",
+      "filePath": "src/components/UserDirectory.tsx",
+      "line": 2
+    },
+    {
+      "ruleId": "NP-MOCK-001",
+      "classification": "MOCKED",
+      "filePath": "src/components/UserDirectory.tsx",
+      "line": 3
+    },
+    {
+      "ruleId": "NP-HARD-002",
+      "classification": "HARDCODED",
+      "filePath": "src/services/orderService.ts",
+      "line": 8
+    },
+    {
+      "ruleId": "NP-SIM-001",
+      "classification": "SUSPICIOUS",
+      "filePath": "src/services/orderService.ts",
+      "line": 14
+    },
+    {
+      "ruleId": "NP-ACT-005",
+      "classification": "PLACEHOLDER",
+      "filePath": "src/components/BillingSettings.tsx",
+      "line": 7
+    }
+  ]
+}
