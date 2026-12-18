@@ -5,6 +5,7 @@ import {
   buildLocalFunctionMap,
   type CrossFilePersistenceContext,
   extractComponentPropIdentifiers,
+  type FunctionLikeNode,
   getEvidenceSnippet,
   getFunctionName,
   getPosition,
@@ -64,8 +65,12 @@ export class SimulatedSuccessDetector implements Detector {
       if (ts.isNewExpression(node) && node.expression.getText(sf) === 'Promise') {
         const promiseText = node.getText(sf);
         if (/setTimeout\s*\(/.test(promiseText)) {
+          if (isInsidePromiseRace(node, sf)) return;
           const enclosingFn = findEnclosingFunction(node);
           if (enclosingFn) {
+            const fnText = enclosingFn.getText(sf);
+            if (/\b(window\.)?clearTimeout\s*\(/.test(fnText)) return;
+
             const persistence = analyzePersistenceSignals(
               enclosingFn,
               sf,
@@ -76,20 +81,42 @@ export class SimulatedSuccessDetector implements Detector {
             );
             if (!persistence.hasNetworkCall && !persistence.hasStoragePersistence) {
               const fnName = getFunctionName(enclosingFn, sf) ?? 'async operation';
-              // Avoid flagging debounce utility functions
-              if (/debounce|throttle|sleep|delay|wait/i.test(fnName)) return;
+              const fnSignals = inspectHandlerSignals(enclosingFn, sf);
+              const hasHardcodedReturn = hasStaticArrayOrObjectReturn(enclosingFn, sf);
+              // Avoid flagging debounce/throttle/sleep/rate-limit/heartbeat helpers unless they emit success or static data
+              if (
+                (/debounce|throttle|sleep|delay|wait|pace|ratelimit|backoff|retry|heartbeat/i.test(fnName) ||
+                  /heartbeat\s*\(/.test(fnText)) &&
+                !fnSignals.hasSuccessSignal &&
+                !fnSignals.hasSyntheticId &&
+                !hasHardcodedReturn
+              ) {
+                return;
+              }
 
+              const hasStrongContext =
+                fnSignals.hasSuccessSignal ||
+                fnSignals.hasSyntheticId ||
+                hasHardcodedReturn ||
+                ACTION_HANDLER_RE.test(fnName) ||
+                PAYMENT_HANDLER_RE.test(fnName) ||
+                AUTH_HANDLER_RE.test(fnName) ||
+                /^(fetch|load|mock|fake|simulate)/i.test(fnName);
+
+              const confidence = hasStrongContext ? 'high' : 'medium';
               const pos = getPosition(sf, node);
               flaggedFunctions.add(enclosingFn.getStart(sf));
               findings.push({
                 ruleId: 'NP-SIM-001',
                 classification: 'SUSPICIOUS',
                 severity: 'high',
-                confidence: 'high',
+                confidence,
                 severityRationale:
                   'High impact: artificial async delay mimics a live backend call where none was detected.',
                 confidenceRationale:
-                  'High confidence: Promise-wrapped setTimeout() appears inside an async operation with no network or storage calls.',
+                  confidence === 'high'
+                    ? 'High confidence: Promise-wrapped setTimeout() appears inside an action/load operation returning static data or setting success state without a network/storage call.'
+                    : 'Medium confidence: Promise-wrapped setTimeout() appears without a detected network call, though background timing or external orchestration is possible.',
                 filePath: file.relativePath,
                 line: pos.line,
                 column: pos.column,
@@ -400,4 +427,32 @@ function findEnclosingFunction(
     current = current.parent;
   }
   return undefined;
+}
+
+function isInsidePromiseRace(node: ts.Node, sf: ts.SourceFile): boolean {
+  let current: ts.Node | undefined = node.parent;
+  while (current) {
+    if (isFunctionLike(current)) return false;
+    if (ts.isCallExpression(current) && /^Promise\.race$/i.test(current.expression.getText(sf))) {
+      return true;
+    }
+    current = current.parent;
+  }
+  return false;
+}
+
+function hasStaticArrayOrObjectReturn(fn: FunctionLikeNode, sf: ts.SourceFile): boolean {
+  let found = false;
+  visitAst(fn, (n) => {
+    if (found) return;
+    if (ts.isReturnStatement(n) && n.expression) {
+      const expr = n.expression;
+      if (ts.isArrayLiteralExpression(expr) || ts.isObjectLiteralExpression(expr)) {
+        found = true;
+      } else if (ts.isCallExpression(expr) && /Response\.json|json\s*\(/i.test(expr.expression.getText(sf))) {
+        found = true;
+      }
+    }
+  });
+  return found;
 }

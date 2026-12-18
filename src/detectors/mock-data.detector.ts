@@ -356,10 +356,15 @@ export class MockDataDetector implements Detector {
           }
 
           if (ts.isReturnStatement(inner) && inner.expression) {
+            // Skip if returning an awaited call to an async helper/service (unless literal fake token detected)
+            if (ts.isAwaitExpression(inner.expression) && ts.isCallExpression(inner.expression.expression)) {
+              return;
+            }
             const retText = inner.expression.getText(sf);
             if (
               /\b(token|accessToken|jwt|session)\b/i.test(retText) &&
-              /\b(user|email|role)\b/i.test(retText)
+              /\b(user|email|role)\b/i.test(retText) &&
+              !/\bawait\b/.test(retText)
             ) {
               matchedStubReturn = inner;
             }
@@ -369,10 +374,15 @@ export class MockDataDetector implements Detector {
             ts.isCallExpression(inner) &&
             /NextResponse\.json|res\.json|Response\.json/i.test(inner.expression.getText(sf))
           ) {
-            const argText = inner.arguments[0]?.getText(sf) ?? '';
+            const firstArg = inner.arguments[0];
+            if (firstArg && ts.isAwaitExpression(firstArg) && ts.isCallExpression(firstArg.expression)) {
+              return;
+            }
+            const argText = firstArg?.getText(sf) ?? '';
             if (
               /\b(token|accessToken|jwt|user|orders|products|analytics)\b/i.test(argText) &&
-              (argText.includes('{') || argText.includes('[') || /\bmock|fake|dummy/i.test(argText))
+              (argText.includes('{') || argText.includes('[') || /\bmock|fake|dummy/i.test(argText)) &&
+              !/\bawait\b/.test(argText)
             ) {
               matchedStubReturn = inner;
             }

@@ -7,4 +7,5 @@ nopretend-reality-map.md
 nopretend-reality-map.json
 artifacts/
 .external-repos/
+.external-repos-holdout/
 *.log

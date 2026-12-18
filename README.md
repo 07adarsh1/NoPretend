@@ -188,30 +188,45 @@ NoPretend strictly separates **synthetic controlled benchmarks** from **real-wor
 
 ### 2. External Open-Source Repository Evaluation (`npm run eval:external`)
 
-Evaluated read-only across **5 independently developed MIT-licensed Next.js/TypeScript repositories** (`717` total files scanned; zero edits or dependency installations inside evaluated repos). See [evaluation/external/METHODOLOGY.md](evaluation/external/METHODOLOGY.md) for pinned commits and ground-truth inspection notes.
+Evaluated read-only across **5 independently developed MIT-licensed Next.js/TypeScript repositories** (`717` total files scanned; zero edits or dependency installations inside evaluated repos). Baseline findings, adjudications, and methodology are preserved in [`evaluation/external/ADJUDICATION.md`](evaluation/external/ADJUDICATION.md), [`evaluation/external/baseline-phase5.json`](evaluation/external/baseline-phase5.json), and [`evaluation/external/METHODOLOGY.md`](evaluation/external/METHODOLOGY.md).
 
-| Category | Repository (MIT) | Files | Findings (TP / FP) | Static Precision | Scan Time | Graph Edges (Conf / Inf / Miss) |
+#### Before-and-After Summary (Phase 5 -> Phase 5.1)
+
+| Category | Repository (MIT) | Files | Phase 5 Baseline (TP/FP, Prec.) | Phase 5.1 Updated (TP/FP, Prec.) | Scan Time | Graph Edges (Conf / Inf / Miss) |
 | --- | --- | --- | --- | --- | --- | --- |
-| SaaS Dashboard | `crawlseo/crawlseo` (`b990609`) | 291 | 12 (`0 / 12`) | 0.0% | 1229 ms | `1145 / 18 / 56` |
-| E-commerce | `mohammadoftadeh/next-ecommerce-shopco` (`f360acb`) | 77 | 12 (`12 / 0`) | 100.0% | 127 ms | `78 / 0 / 1` |
-| AI Chatbot | `jakobhoeg/nextjs-ollama-llm-ui` (`79c53f4`) | 55 | 7 (`3 / 4`) | 42.9% | 98 ms | `73 / 0 / 15` |
-| Project Management | `RicardoGEsteves/SprintEase` (`42c775d`) | 138 | 3 (`2 / 1`) | 66.7% | 178 ms | `182 / 0 / 12` |
-| File Management | `DiegoLibonati/nexdrive` (`ff726a4`) | 156 | 0 (`0 / 0`) | N/A (0 findings) | 225 ms | `162 / 42 / 51` |
+| SaaS Dashboard | `crawlseo/crawlseo` (`b990609`) | 291 | 12 (`0 / 12`, 0.0%) | **0 (`0 / 0`, N/A)** | 1345 ms | `1145 / 18 / 56` |
+| E-commerce | `mohammadoftadeh/next-ecommerce-shopco` (`f360acb`) | 77 | 12 (`12 / 0`, 100.0%) | **12 (`12 / 0`, 100.0%)** | 350 ms | `78 / 0 / 1` |
+| AI Chatbot | `jakobhoeg/nextjs-ollama-llm-ui` (`79c53f4`) | 55 | 7 (`3 / 4`, 42.9%) | **3 (`3 / 0`, 100.0%)** | 268 ms | `73 / 0 / 15` |
+| Project Management | `RicardoGEsteves/SprintEase` (`42c775d`) | 138 | 3 (`2 / 1`, 66.7%) | **2 (`2 / 0`, 100.0%)** | 508 ms | `182 / 0 / 12` |
+| File Management | `DiegoLibonati/nexdrive` (`ff726a4`) | 156 | 0 (`0 / 0`, N/A) | **0 (`0 / 0`, N/A)** | 558 ms | `162 / 42 / 51` |
 
-- **Aggregate External Metrics (`717` files, `1857 ms` scan total, `476.63 MB` peak RSS):**
-  - Static Precision: **`50.0%`** (`TP=17`, `FP=17`, `FN=0` over inspected findings)
-  - False-Positive Rate: **`50.0%` per finding** / **`2.37%` per file**
-  - Feature Graph Relationship Accuracy: **`100.0%`** across domain checks
-  - Runtime Classification Accuracy (unstarted preflight safety): **`100.0%`** (all unconfigured external scenarios accurately `RUNTIME_BLOCKED`)
-  - Persistence Classification Accuracy (unstarted): **`100.0%`** (`PERSISTENCE_UNVERIFIED`)
-  - Repair Verification Outcome Accuracy (`PLAN_ONLY` + `RepairVerifier`): **`100.0%`** (`VERIFICATION_BLOCKED`, never falsely claiming `RESOLVED`)
+- **Phase 5.1 Aggregate External Metrics (`717` files, `3029 ms` scan total, `478.08 MB` peak RSS):**
+  - Static Precision: **`100.0%`** (`TP=17`, `FP=0`, `FN=0` over adjudicated dev set; up from `50.0%` baseline)
+  - False-Positive Rate: **`0.0%` per finding** / **`0.00%` per file** (down from `50.0%` per finding / `2.37%` per file)
+  - Per-Detector Precision: `hardcoded-data` **`100.0%`** (`3/3`), `placeholder-action` **`100.0%`** (`9/9`), `simulated-success` **`100.0%`** (`1/1`), `client-only-state` **`100.0%`** (`4/4`), `mock-data` `N/A` (`0/0` findings)
+  - Feature Graph, Runtime (unstarted preflight safety), Persistence (unstarted), and Repair (`PLAN_ONLY` / `VERIFICATION_BLOCKED`) Accuracy: **`100.0%`**
+
+### 3. Blind Holdout External Evaluation (Untuned)
+
+To measure generalization without overfitting, NoPretend's detectors were **frozen before inspecting code or findings** across **3 additional MIT-licensed Next.js repositories** (`493` files; see [`evaluation/external/results/latest-holdout-eval.md`](evaluation/external/results/latest-holdout-eval.md)):
+
+| Category | Repository (MIT) | Commit | Files | Findings (TP / FP) | Holdout Precision | FPR / File |
+| --- | --- | --- | --- | --- | --- | --- |
+| CRM / Marketing Ops | `builderz-labs/marketing-dashboard` | `2017436` | 153 | 2 (`0 / 2`) | 0.0% | 1.31% |
+| AI CRM | `soyenriquerocha/auto-crm` | `d8c4666` | 76 | 1 (`1 / 0`) | 100.0% | 0.00% |
+| E-commerce Monorepo | `Blazity/enterprise-commerce` | `fda12d6` | 264 | 7 (`1 / 6`) | 14.3% | 2.27% |
+
+- **Blind Holdout Aggregate (`493` files):** `10` findings (`TP=2`, `FP=8`), **`20.0%` holdout precision**, **`1.62%` false-positive rate per file**. NoPretend caught genuine un-wired UI actions (an un-wired notification bell button in `auto-crm` and a `<Button type="submit">` outside `<form>` in `enterprise-commerce`), while exposing 4 real-world generalization gaps listed below.
 
 ---
 
 ## Known Limitations
 
-- **Real-world static false positives still occur:** Reusable `<SubmitButton type="submit">` components, `isLoading ? <Button disabled> : ...` branches, polite crawler rate-limit `setTimeout()` pacers, and Vercel AI SDK hooks (`useChat`) can still trigger heuristics (observed directly in `crawlseo`, `SprintEase`, and `nextjs-ollama-llm-ui`).
-- **One-hop static helper resolution:** Deep multi-file service abstractions or runtime dependency injection may leave graph edges as `INFERRED_STATIC` or `MISSING_EVIDENCE` until verified at runtime.
+- **Unseen monorepo path resolution & HTML patterns (surfaced by Blind Holdout):**
+  - Bare non-relative `tsconfig` `baseUrl` imports (e.g. `import { submitReview } from "app/actions/..."`) are treated as external packages rather than resolved transitively.
+  - External HTML5 `<Button form="formId" type="submit">` bindings outside JSX `<form>` elements can still trigger `NP-ACT-006`.
+  - Imperative DOM event wiring (`document.querySelector(".burger").addEventListener("click", ...)`) in separate scripts and purely visual `useEffect` clock/resize/toast stores (`setLastSync`, `setViewport`) can still produce false positives (`1.62%` FPR per file observed on the blind holdout set).
+- **Multi-hop static bounds:** Cross-file persistence resolution propagates up to 4 hops (`export` chains, ORMs, AI SDK hooks, enclosing `fetch` callbacks); dynamic DI or runtime-only handlers remain `INFERRED_STATIC` / `MISSING_EVIDENCE` until verified at runtime.
 - **Unstarted apps cannot prove persistence:** Without an authorized running server URL, NoPretend refuses to guess live persistence (`RUNTIME_BLOCKED` / `PERSISTENCE_UNVERIFIED`).
 - **Optional Playwright availability:** Live `verify` requires Chromium (`npx playwright install chromium`); CI environments without browsers should use `--dry-run` or `--no-runtime`.
 - **No arbitrary trust scores:** NoPretend refuses to assign scalar percentage health scores or claim a feature is production-ready from static inspection alone.

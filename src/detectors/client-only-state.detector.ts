@@ -8,8 +8,10 @@ import {
   getEvidenceSnippet,
   getFunctionName,
   getPosition,
+  hasEnclosingFunctionPersistence,
   hasIgnoreDirective,
   isFunctionLike,
+  isFunctionPassedAsComponentCallbackProp,
   isInsideConditionalEnvironmentGuard,
   visitAst
 } from '../scanner/ast-utils.js';
@@ -143,7 +145,9 @@ export class ClientOnlyStateDetector implements Detector {
         if (
           persistence.hasNetworkCall ||
           persistence.hasStoragePersistence ||
-          persistence.hasPropDelegation
+          persistence.hasPropDelegation ||
+          hasEnclosingFunctionPersistence(node, sf, localFunctions, propIdentifiers, crossFile) ||
+          isFunctionPassedAsComponentCallbackProp(fnName, node, sf)
         ) {
           return;
         }

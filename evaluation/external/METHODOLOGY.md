@@ -14,6 +14,16 @@ All five evaluated external repositories are independently authored open-source 
 | Project Management | [RicardoGEsteves/SprintEase](https://github.com/RicardoGEsteves/SprintEase) | MIT | `42c775d` |
 | File Management | [DiegoLibonati/nexdrive](https://github.com/DiegoLibonati/nexdrive) | MIT | `ff726a4` |
 
+### Separate Blind Holdout Set (Phase 5.1)
+
+To test generalization independently without overfitting, 3 additional MIT-licensed repositories were cloned read-only and frozen **prior to** running scans; detector code was frozen before inspecting holdout findings (`evaluation/external/holdout-eval.ts`):
+
+| Category | Repository | License | Pinned Commit |
+| --- | --- | --- | --- |
+| CRM / Marketing Ops | [builderz-labs/marketing-dashboard](https://github.com/builderz-labs/marketing-dashboard) | MIT | `2017436` |
+| AI CRM | [soyenriquerocha/auto-crm](https://github.com/soyenriquerocha/auto-crm) | MIT | `d8c4666` |
+| E-commerce Monorepo | [Blazity/enterprise-commerce](https://github.com/Blazity/enterprise-commerce) | MIT | `fda12d6` |
+
 ## 2. Read-Only Isolation Rules
 
 - Repositories are cloned shallowly (`git clone --depth 1`) into `.external-repos/` (gitignored).

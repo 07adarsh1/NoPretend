@@ -1,0 +1,55 @@
+{
+  "schemaVersion": "1.0.0",
+  "generatedAt": "2026-12-18T12:19:28.947Z",
+  "scope": "blind-holdout-untuned",
+  "repositoriesEvaluated": 3,
+  "totalFilesScanned": 493,
+  "totalDetected": 10,
+  "truePositives": 2,
+  "falsePositives": 8,
+  "precision": 0.2,
+  "falsePositiveRatePerFinding": 0.8,
+  "falsePositiveRatePerFile": 0.0162,
+  "totalDurationMs": 10832,
+  "repositories": [
+    {
+      "repo": "builderz-labs/marketing-dashboard",
+      "commit": "2017436",
+      "category": "CRM / Marketing Ops Dashboard",
+      "files": 153,
+      "detected": 2,
+      "tp": 0,
+      "fp": 2,
+      "precision": 0,
+      "fprPerFile": 0.0131,
+      "features": 12,
+      "durationMs": 6009
+    },
+    {
+      "repo": "soyenriquerocha/auto-crm",
+      "commit": "d8c4666",
+      "category": "AI CRM Application",
+      "files": 76,
+      "detected": 1,
+      "tp": 1,
+      "fp": 0,
+      "precision": 1,
+      "fprPerFile": 0,
+      "features": 7,
+      "durationMs": 1627
+    },
+    {
+      "repo": "Blazity/enterprise-commerce",
+      "commit": "fda12d6",
+      "category": "E-commerce Monorepo Storefront",
+      "files": 264,
+      "detected": 7,
+      "tp": 1,
+      "fp": 6,
+      "precision": 0.1429,
+      "fprPerFile": 0.0227,
+      "features": 125,
+      "durationMs": 3196
+    }
+  ]
+}

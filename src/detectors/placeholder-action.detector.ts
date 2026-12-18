@@ -15,7 +15,10 @@ import {
   isConsoleCallExpression,
   isConsoleCallStatement,
   isFunctionLike,
+  isInsideConditionalJsxBranch,
+  isInsideInteractiveContainer,
   isPreventDefaultCall,
+  isReusableSubmitButtonComponent,
   isStopPropagationCall,
   visitAst
 } from '../scanner/ast-utils.js';
@@ -487,6 +490,9 @@ export class PlaceholderActionDetector implements Detector {
       const hasComingSoonText = /(coming\s*soon|not\s*implemented|under\s*construction|todo)/i.test(
         `${disabledExplanation} ${elementText}`
       );
+      if (!hasComingSoonText && isInsideConditionalJsxBranch(node, sf)) {
+        return;
+      }
       if (!disabledExplanation || hasComingSoonText) {
         findings.push({
           ruleId: 'NP-ACT-005',
@@ -520,6 +526,8 @@ export class PlaceholderActionDetector implements Detector {
     // NP-ACT-006: Unwired button without onClick and not a valid submit/trigger/reset button
     if (!hasOnClick && !hasHrefOrAsChild) {
       if (isInsideTriggerOrLink(node, sf)) return;
+      if (isInsideInteractiveContainer(node, sf)) return;
+      if (isReusableSubmitButtonComponent(node, sf, buttonType)) return;
 
       const enclosingForm = findEnclosingFormElement(node, sf);
       if (enclosingForm && (buttonType === 'reset' || buttonType !== 'button')) {

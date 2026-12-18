@@ -2,6 +2,14 @@
 
 All notable changes to NoPretend are documented in this file.
 
+## [0.1.1] - 2026-12-18
+
+### Phase 5.1 — Context-Aware Detection & External Precision Improvement
+- Archived Phase 5 baseline (`baseline-phase5.json`) and created permanent 34-finding external adjudication audit trail (`evaluation/external/ADJUDICATION.md`, `adjudication.json`).
+- Expanded cross-file resolution (`buildProjectIndex`) with 4-pass transitive persistence/re-export propagation and ORM/auth client constructor tracking.
+- Added context-aware AST controls in `ast-utils.ts` and all 5 detectors: reusable `<Button type="submit">` wrappers, conditional loading/fallback `disabled` controls, dropzone/interactive container ancestors, `Promise.race` timeouts & rate-limit pacers, AI SDK (`useChat`) hooks, nested `fetch` progress callbacks, parent state-sync callback props, and awaited async service returns.
+- Added dedicated false-positive regression suite (`tests/detectors/context-awareness.test.ts`), per-detector external precision reporting, and an independent untuned 3-repo Blind Holdout evaluation (`493` files, `latest-holdout-eval.md`).
+
 ## [0.1.0] - 2026-12-18
 
 ### Phase 5 — Open Source Productization & Real-World Validation

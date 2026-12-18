@@ -227,6 +227,12 @@ const NETWORK_OR_PERSISTENCE_CALLEES = [
   'useMutation',
   'mutate',
   'mutateAsync',
+  'auth',
+  'getSession',
+  'getServerSession',
+  'currentUser',
+  'revalidatePath',
+  'revalidateTag',
   'signIn',
   'signOut',
   'signUp',
@@ -240,6 +246,70 @@ const NETWORK_OR_PERSISTENCE_CALLEES = [
   'createPaymentMethod',
   'confirmSetup'
 ];
+
+const AI_SDK_MODULE_RE = /^(@ai-sdk\/react|ai\/react|ai\/rsc)$/i;
+const AI_SDK_HOOK_NAMES = new Set(['useChat', 'useCompletion', 'useObject', 'useAssistant']);
+const AI_SDK_SUBMIT_METHODS = new Set(['handleSubmit', 'append', 'reload', 'complete', 'submit']);
+
+interface FileSdkContext {
+  aiSdkHandlerNames: Set<string>;
+}
+
+const fileSdkCache = new WeakMap<ts.SourceFile, FileSdkContext>();
+
+function getFileSdkContext(sourceFile: ts.SourceFile): FileSdkContext {
+  const cached = fileSdkCache.get(sourceFile);
+  if (cached) return cached;
+
+  let importsAiSdkHooks = false;
+  const importedHookAliases = new Set<string>();
+
+  for (const stmt of sourceFile.statements) {
+    if (ts.isImportDeclaration(stmt) && ts.isStringLiteral(stmt.moduleSpecifier)) {
+      if (AI_SDK_MODULE_RE.test(stmt.moduleSpecifier.text)) {
+        importsAiSdkHooks = true;
+        if (stmt.importClause?.namedBindings && ts.isNamedImports(stmt.importClause.namedBindings)) {
+          for (const spec of stmt.importClause.namedBindings.elements) {
+            const orig = (spec.propertyName ?? spec.name).text;
+            if (AI_SDK_HOOK_NAMES.has(orig)) {
+              importedHookAliases.add(spec.name.text);
+            }
+          }
+        }
+      }
+    }
+  }
+
+  const aiSdkHandlerNames = new Set<string>();
+  if (importsAiSdkHooks && importedHookAliases.size > 0) {
+    visitAst(sourceFile, (node) => {
+      if (
+        ts.isVariableDeclaration(node) &&
+        node.initializer &&
+        ts.isCallExpression(node.initializer) &&
+        ts.isIdentifier(node.initializer.expression) &&
+        importedHookAliases.has(node.initializer.expression.text)
+      ) {
+        if (ts.isObjectBindingPattern(node.name)) {
+          for (const elem of node.name.elements) {
+            const propKey = (elem.propertyName && ts.isIdentifier(elem.propertyName)
+              ? elem.propertyName.text
+              : ts.isIdentifier(elem.name)
+                ? elem.name.text
+                : '');
+            if (AI_SDK_SUBMIT_METHODS.has(propKey) && ts.isIdentifier(elem.name)) {
+              aiSdkHandlerNames.add(elem.name.text);
+            }
+          }
+        }
+      }
+    });
+  }
+
+  const ctx = { aiSdkHandlerNames };
+  fileSdkCache.set(sourceFile, ctx);
+  return ctx;
+}
 
 const NETWORK_OR_PERSISTENCE_RECEIVERS = [
   'axios',
@@ -342,6 +412,7 @@ export function analyzePersistenceSignals(
   const fileImports = crossFile
     ? crossFile.project.importsByFile.get(crossFile.filePath) ?? []
     : [];
+  const sdkCtx = getFileSdkContext(sourceFile);
 
   visitAst(rootNode, (node) => {
     // Check string literals like '/api/...' passed to calls
@@ -360,6 +431,16 @@ export function analyzePersistenceSignals(
         if (NETWORK_OR_PERSISTENCE_CALLEES.includes(name)) {
           result.hasNetworkCall = true;
           result.matchedSignals.push(name);
+        }
+
+        if (sdkCtx.aiSdkHandlerNames.has(name)) {
+          result.hasNetworkCall = true;
+          result.matchedSignals.push(`sdk:${name}`);
+        }
+
+        if (/^(PrismaClient|drizzle|betterAuth|NextAuth|createClient|createServerClient|createBrowserClient)$/.test(name)) {
+          result.hasStoragePersistence = true;
+          result.matchedSignals.push(`orm:${name}`);
         }
 
         // Check if calling a component callback prop like onSave(...) or onSubmit(...)
@@ -541,4 +622,171 @@ export function hasTodoCommentInsideNode(node: ts.Node, sourceFile: ts.SourceFil
     return blockMatch[0].replace(/\s+/g, ' ').trim();
   }
   return undefined;
+}
+
+export function hasEnclosingFunctionPersistence(
+  node: ts.Node,
+  sourceFile: ts.SourceFile,
+  localFunctions?: Map<string, FunctionLikeNode>,
+  propIdentifiers?: Set<string>,
+  crossFile?: CrossFilePersistenceContext
+): boolean {
+  let current: ts.Node | undefined = node.parent;
+  while (current) {
+    if (isFunctionLike(current)) {
+      const fnName = getFunctionName(current, sourceFile) ?? '';
+      // Stop before top-level React component bodies so unrelated useEffect fetches inside a component
+      // do not mask genuinely client-only component event handlers.
+      if (/^[A-Z]/.test(fnName) && !/^(GET|POST|PUT|PATCH|DELETE)$/.test(fnName)) {
+        return false;
+      }
+      const signals = analyzePersistenceSignals(
+        current,
+        sourceFile,
+        localFunctions,
+        propIdentifiers,
+        new Set(),
+        crossFile
+      );
+      if (signals.hasNetworkCall || signals.hasStoragePersistence || signals.hasPropDelegation) {
+        return true;
+      }
+    }
+    current = current.parent;
+  }
+  return false;
+}
+
+const callbackPropCache = new WeakMap<ts.SourceFile, Set<string>>();
+
+function getComponentCallbackOnlyPropFns(sourceFile: ts.SourceFile): Set<string> {
+  const cached = callbackPropCache.get(sourceFile);
+  if (cached) return cached;
+
+  const passedToCustomComponentProp = new Set<string>();
+  const boundToDomOrFormEvent = new Set<string>();
+
+  visitAst(sourceFile, (n) => {
+    if (ts.isJsxAttribute(n) && n.initializer && ts.isJsxExpression(n.initializer) && n.initializer.expression) {
+      if (ts.isIdentifier(n.initializer.expression)) {
+        const target = n.initializer.expression.text;
+        const jsxOpening = n.parent.parent;
+        const tagName =
+          ts.isJsxOpeningElement(jsxOpening) || ts.isJsxSelfClosingElement(jsxOpening)
+            ? jsxOpening.tagName.getText(sourceFile)
+            : '';
+        const attrName = n.name.getText(sourceFile);
+        const isNativeTag = /^[a-z]/.test(tagName) || /^(Button|IconButton|SubmitButton|Form)$/i.test(tagName);
+        if (isNativeTag && /^(onClick|onSubmit|action)$/i.test(attrName)) {
+          boundToDomOrFormEvent.add(target);
+        } else if (/^[A-Z]/.test(tagName) && !/^(Button|IconButton|SubmitButton)$/i.test(tagName)) {
+          passedToCustomComponentProp.add(target);
+        }
+      }
+    }
+  });
+
+  const result = new Set<string>();
+  for (const name of passedToCustomComponentProp) {
+    if (!boundToDomOrFormEvent.has(name)) {
+      result.add(name);
+    }
+  }
+  callbackPropCache.set(sourceFile, result);
+  return result;
+}
+
+export function isFunctionPassedAsComponentCallbackProp(
+  fnName: string,
+  fnNode: FunctionLikeNode,
+  sourceFile: ts.SourceFile
+): boolean {
+  if (!fnName || !isFunctionLike(fnNode) || ts.isJsxExpression(fnNode.parent)) {
+    return false;
+  }
+  return getComponentCallbackOnlyPropFns(sourceFile).has(fnName);
+}
+
+export function isInsideConditionalJsxBranch(node: ts.Node, sourceFile: ts.SourceFile): boolean {
+  let current: ts.Node | undefined = node.parent;
+  while (current) {
+    if (isFunctionLike(current)) {
+      break;
+    }
+    if (ts.isConditionalExpression(current)) {
+      return true;
+    }
+    if (
+      ts.isBinaryExpression(current) &&
+      (current.operatorToken.kind === ts.SyntaxKind.AmpersandAmpersandToken ||
+        current.operatorToken.kind === ts.SyntaxKind.BarBarToken)
+    ) {
+      return true;
+    }
+    current = current.parent;
+  }
+  return Boolean(sourceFile && false);
+}
+
+export function isReusableSubmitButtonComponent(
+  el: ts.JsxOpeningElement | ts.JsxSelfClosingElement,
+  sourceFile: ts.SourceFile,
+  buttonType?: string
+): boolean {
+  if (buttonType !== 'submit') return false;
+
+  let current: ts.Node | undefined = el.parent;
+  while (current) {
+    if (ts.isJsxElement(current) && /^(form|Form)$/.test(current.openingElement.tagName.getText(sourceFile))) {
+      // Mounted inside an explicit <form> in this file — validate via enclosing form rules instead
+      return false;
+    }
+    if (isFunctionLike(current)) {
+      const fnName = getFunctionName(current, sourceFile) ?? getWrappedComponentName(current, sourceFile) ?? '';
+      const isComponent = /^[A-Z]/.test(fnName) || ts.isExportAssignment(current.parent);
+      if (!isComponent) return false;
+
+      const paramsText = current.parameters.map((p) => p.getText(sourceFile)).join(' ');
+      const fnText = current.getText(sourceFile);
+      const takesWrapperProps =
+        /\b(children|disabled|pending|loading|label|pendingLabel)\b/i.test(paramsText) ||
+        /\.\.\./.test(paramsText) ||
+        /\buseFormStatus\s*\(/.test(fnText) ||
+        /submit/i.test(fnName);
+
+      if (takesWrapperProps) {
+        return true;
+      }
+      return false;
+    }
+    current = current.parent;
+  }
+  return false;
+}
+
+export function isInsideInteractiveContainer(node: ts.Node, sourceFile: ts.SourceFile): boolean {
+  let current: ts.Node | undefined = node.parent;
+  while (current) {
+    if (isFunctionLike(current)) break;
+    if (ts.isJsxElement(current)) {
+      const attrs = current.openingElement.attributes.properties;
+      for (const prop of attrs) {
+        if (ts.isJsxSpreadAttribute(prop)) {
+          const spreadText = prop.expression.getText(sourceFile);
+          if (/getRootProps|triggerProps|buttonProps|actionProps/i.test(spreadText)) {
+            return true;
+          }
+        } else if (ts.isJsxAttribute(prop)) {
+          const attrName = prop.name.getText(sourceFile);
+          if (/^(onClick|onPointerDown|htmlFor)$/i.test(attrName)) {
+            return true;
+          }
+        }
+      }
+      const tag = current.openingElement.tagName.getText(sourceFile);
+      if (tag === 'label') return true;
+    }
+    current = current.parent;
+  }
+  return false;
 }

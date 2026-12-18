@@ -35,14 +35,13 @@ export function buildProjectIndex(
     const edges: ProjectImportEdge[] = [];
     const sf = entry.sourceFile;
     const localFns = buildLocalFunctionMap(sf);
-    const exportedSyms = collectExportedPersistenceSymbols(sf, localFns);
-
-    if (exportedSyms.size > 0) {
-      exportedPersistenceSymbols.set(entry.relativePath, exportedSyms);
+    const fileSignals = collectExportedPersistenceSymbols(sf, localFns);
+    if (fileSignals.size > 0) {
+      exportedPersistenceSymbols.set(entry.relativePath, fileSignals);
       persistenceFiles.add(entry.relativePath);
     } else {
-      const fileSignals = analyzePersistenceSignals(sf, sf, localFns);
-      if (fileSignals.hasNetworkCall || fileSignals.hasStoragePersistence) {
+      const wholeFileSignals = analyzePersistenceSignals(sf, sf, localFns);
+      if (wholeFileSignals.hasNetworkCall || wholeFileSignals.hasStoragePersistence) {
         persistenceFiles.add(entry.relativePath);
       }
     }
@@ -99,7 +98,7 @@ export function buildProjectIndex(
     importsByFile.set(entry.relativePath, edges);
   }
 
-  return {
+  const project: ProjectIndex = {
     rootPath,
     files,
     importsByFile,
@@ -108,11 +107,80 @@ export function buildProjectIndex(
     exportedPersistenceSymbols,
     hasApiOrDbLayer
   };
+
+  // Incremental multi-hop propagation (up to 4 passes) only across importers of newly discovered persistence targets
+  let frontier = new Set<string>(persistenceFiles);
+  for (let pass = 0; pass < 4 && frontier.size > 0; pass++) {
+    const candidates = new Set<string>();
+    for (const target of frontier) {
+      for (const importer of importersByTarget.get(target) ?? []) {
+        candidates.add(importer);
+      }
+    }
+    const nextFrontier = new Set<string>();
+
+    for (const relPath of candidates) {
+      const entry = files.get(relPath);
+      if (!entry?.sourceFile) continue;
+      const sf = entry.sourceFile;
+      const localFns = buildLocalFunctionMap(sf);
+      const crossFile = { filePath: entry.relativePath, project };
+
+      const existing = exportedPersistenceSymbols.get(entry.relativePath) ?? new Set<string>();
+      const beforeSize = existing.size;
+      const wasFilePers = persistenceFiles.has(entry.relativePath);
+
+      for (const stmt of sf.statements) {
+        if (ts.isExportDeclaration(stmt) && stmt.moduleSpecifier && ts.isStringLiteral(stmt.moduleSpecifier)) {
+          const resolved = resolveImportPath(entry.relativePath, stmt.moduleSpecifier.text, files);
+          if (resolved) {
+            const targetSyms = exportedPersistenceSymbols.get(resolved);
+            if (targetSyms && targetSyms.size > 0) {
+              if (!stmt.exportClause) {
+                for (const sym of targetSyms) existing.add(sym);
+              } else if (ts.isNamedExports(stmt.exportClause)) {
+                for (const el of stmt.exportClause.elements) {
+                  const origName = (el.propertyName ?? el.name).text;
+                  if (targetSyms.has(origName)) {
+                    existing.add(el.name.text);
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+
+      const discovered = collectExportedPersistenceSymbols(sf, localFns, crossFile);
+      for (const sym of discovered) {
+        existing.add(sym);
+      }
+
+      if (existing.size > beforeSize) {
+        exportedPersistenceSymbols.set(entry.relativePath, existing);
+        persistenceFiles.add(entry.relativePath);
+        nextFrontier.add(entry.relativePath);
+      }
+
+      if (!wasFilePers && !persistenceFiles.has(entry.relativePath)) {
+        const fileSignals = analyzePersistenceSignals(sf, sf, localFns, undefined, new Set(), crossFile);
+        if (fileSignals.hasNetworkCall || fileSignals.hasStoragePersistence) {
+          persistenceFiles.add(entry.relativePath);
+          nextFrontier.add(entry.relativePath);
+        }
+      }
+    }
+
+    frontier = nextFrontier;
+  }
+
+  return project;
 }
 
 function collectExportedPersistenceSymbols(
   sf: ts.SourceFile,
-  localFns: ReturnType<typeof buildLocalFunctionMap>
+  localFns: ReturnType<typeof buildLocalFunctionMap>,
+  crossFile?: { filePath: string; project: ProjectIndex }
 ): Set<string> {
   const symbols = new Set<string>();
 
@@ -122,21 +190,28 @@ function collectExportedPersistenceSymbols(
       Boolean(ts.getModifiers(stmt)?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword));
 
     if (ts.isFunctionDeclaration(stmt) && isExported && stmt.name) {
-      const signals = analyzePersistenceSignals(stmt, sf, localFns);
+      const signals = analyzePersistenceSignals(stmt, sf, localFns, undefined, new Set(), crossFile);
       if (signals.hasNetworkCall || signals.hasStoragePersistence) {
         symbols.add(stmt.name.text);
       }
     } else if (ts.isVariableStatement(stmt) && isExported) {
       for (const decl of stmt.declarationList.declarations) {
         if (ts.isIdentifier(decl.name) && decl.initializer) {
-          const signals = analyzePersistenceSignals(decl.initializer, sf, localFns);
+          const signals = analyzePersistenceSignals(
+            decl.initializer,
+            sf,
+            localFns,
+            undefined,
+            new Set(),
+            crossFile
+          );
           if (signals.hasNetworkCall || signals.hasStoragePersistence) {
             symbols.add(decl.name.text);
           }
         }
       }
     } else if (ts.isExportAssignment(stmt)) {
-      const signals = analyzePersistenceSignals(stmt.expression, sf, localFns);
+      const signals = analyzePersistenceSignals(stmt.expression, sf, localFns, undefined, new Set(), crossFile);
       if (signals.hasNetworkCall || signals.hasStoragePersistence) {
         symbols.add('default');
       }

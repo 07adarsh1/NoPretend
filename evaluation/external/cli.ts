@@ -24,6 +24,11 @@ async function main(): Promise<void> {
   );
   console.log(`Repair Outcome Acc.:    ${(agg.repairOutcomeAccuracy * 100).toFixed(1)}%`);
   console.log(`Total Scan Duration:    ${agg.totalScanDurationMs}ms | Peak RSS: ${agg.maxRssMb} MB`);
+  console.log('Per-Detector Precision:');
+  for (const dm of summary.perDetectorMetrics) {
+    const pStr = dm.precision !== null ? `${(dm.precision * 100).toFixed(1)}%` : 'N/A';
+    console.log(`  - ${dm.detector.padEnd(18)} detected=${dm.detected} TP=${dm.truePositives} FP=${dm.falsePositives} precision=${pStr}`);
+  }
 
   if (!summary.allAssertionsPassed) {
     console.error('\nExternal evaluation assertion failures:');

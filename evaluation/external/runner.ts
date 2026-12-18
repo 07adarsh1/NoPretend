@@ -64,8 +64,16 @@ export interface ExternalRepoEvalResult {
   failures: string[];
 }
 
+export interface DetectorEvalMetric {
+  detector: string;
+  detected: number;
+  truePositives: number;
+  falsePositives: number;
+  precision: number | null;
+}
+
 export interface ExternalEvaluationSummary {
-  schemaVersion: '1.0.0';
+  schemaVersion: '1.1.0';
   generatedAt: string;
   reposRoot: string;
   benchmarkSeparation: 'external-only-separate-from-synthetic';
@@ -87,6 +95,7 @@ export interface ExternalEvaluationSummary {
     totalScanDurationMs: number;
     maxRssMb: number;
   };
+  perDetectorMetrics: DetectorEvalMetric[];
   repositories: ExternalRepoEvalResult[];
   allAssertionsPassed: boolean;
   failures: string[];
@@ -122,6 +131,13 @@ export async function evaluateExternalRepositories(options?: {
   const tmpArtifactsRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'nopretend-ext-eval-'));
   const results: ExternalRepoEvalResult[] = [];
   const globalFailures: string[] = [];
+  const detectorStats = new Map<string, { tp: number; fp: number }>([
+    ['mock-data', { tp: 0, fp: 0 }],
+    ['hardcoded-data', { tp: 0, fp: 0 }],
+    ['placeholder-action', { tp: 0, fp: 0 }],
+    ['simulated-success', { tp: 0, fp: 0 }],
+    ['client-only-state', { tp: 0, fp: 0 }],
+  ]);
 
   try {
     for (const spec of targets) {
@@ -225,8 +241,15 @@ export async function evaluateExternalRepositories(options?: {
           repoFailures.push(`Unlabeled finding encountered in ${spec.id}: ${key}`);
           continue;
         }
-        if (gt.verdict === 'TP') tp += 1;
-        else fp += 1;
+        const detBucket = detectorStats.get(f.detector) ?? { tp: 0, fp: 0 };
+        if (gt.verdict === 'TP') {
+          tp += 1;
+          detBucket.tp += 1;
+        } else {
+          fp += 1;
+          detBucket.fp += 1;
+        }
+        detectorStats.set(f.detector, detBucket);
       }
 
       const fnFromMissingExpectedTp = spec.inspectedFindings.filter(
@@ -398,8 +421,21 @@ export async function evaluateExternalRepositories(options?: {
   );
   const totalRepairsAccurate = results.filter((r) => r.repairMetrics.verificationOutcomeAccurate).length;
 
+  const perDetectorMetrics: DetectorEvalMetric[] = [...detectorStats.entries()].map(
+    ([detector, counts]) => {
+      const detected = counts.tp + counts.fp;
+      return {
+        detector,
+        detected,
+        truePositives: counts.tp,
+        falsePositives: counts.fp,
+        precision: detected > 0 ? roundRatio(counts.tp / detected) : null,
+      };
+    },
+  );
+
   const summary: ExternalEvaluationSummary = {
-    schemaVersion: '1.0.0',
+    schemaVersion: '1.1.0',
     generatedAt: new Date().toISOString(),
     reposRoot,
     benchmarkSeparation: 'external-only-separate-from-synthetic',
@@ -425,6 +461,7 @@ export async function evaluateExternalRepositories(options?: {
       totalScanDurationMs: results.reduce((acc, r) => acc + r.scanDurationMs, 0),
       maxRssMb: results.reduce((acc, r) => Math.max(acc, r.peakRssMb), 0),
     },
+    perDetectorMetrics,
     repositories: results,
     allAssertionsPassed: results.length === targets.length && globalFailures.length === 0,
     failures: globalFailures,
@@ -490,6 +527,16 @@ export function formatExternalEvaluationMarkdown(summary: ExternalEvaluationSumm
     );
   }
 
+  lines.push('');
+  lines.push('## Per-Detector Precision');
+  lines.push('');
+  lines.push('| Detector | Detected | True Positives | False Positives | Precision |');
+  lines.push('| --- | --- | --- | --- | --- |');
+  for (const dm of summary.perDetectorMetrics) {
+    lines.push(
+      `| \`${dm.detector}\` | ${dm.detected} | ${dm.truePositives} | ${dm.falsePositives} | ${dm.precision !== null ? `${(dm.precision * 100).toFixed(1)}%` : 'N/A (0 findings)'} |`,
+    );
+  }
   lines.push('');
   lines.push('## Notes & Methodology');
   lines.push('');
