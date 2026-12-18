@@ -1,242 +1,230 @@
 # NoPretend
 
-> **Find out what's real in your AI-built application.**
+**Your AI built the app. Did it actually work?**
 
-NoPretend is a local-first static analyzer, feature architecture mapper, Playwright runtime verifier, and approval-gated repair planner for React, Next.js, and TypeScript apps. It flags features that look finished in UI demos but are actually backed by hardcoded arrays, fake `setTimeout` confirmations, dead buttons, mocked auth endpoints, or client-only state.
+Open-source reality intelligence for AI-generated applications.
 
-> **10-Second Summary:** Run `nopretend doctor .` locally (no external AI API required) to reconstruct your app's features (`UI -> Handler -> API -> DB`), catch mock/client-only/placeholder stubs, plan safe Playwright runtime checks, and generate `PLAN_ONLY` repair proposals without touching your code.
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![CI](https://github.com/07adarsh1/NoPretend/actions/workflows/ci.yml/badge.svg)](https://github.com/07adarsh1/NoPretend/actions/workflows/ci.yml)
+[![Node.js >= 18.18.0](https://img.shields.io/badge/node-%3E%3D18.18.0-339933.svg)](package.json)
 
----
-
-## Why NoPretend?
-
-AI coding assistants routinely generate polished TypeScript/React interfaces that pass `tsc` and build cleanly while leaving real wiring incomplete:
-
-- **Hardcoded dashboards & catalogs** rendered from static arrays (`newArrivalsData`, `revenueChartData`) instead of API/DB queries.
-- **Placeholder actions** (`<Button type="button">Go to Checkout</Button>`, empty `onClick`, or `console.log`-only handlers).
-- **Simulated success flows** (`setTimeout` generating synthetic `TXN-...` IDs or `toast.success(...)` without a payment SDK or API call).
-- **Client-only mutations** (profile forms or file uploads updating only `useState`, Redux, or `URL.createObjectURL` with no persistence readback).
-- **Mocked API routes** returning static tokens or stub payloads without credential checks or database queries.
-
-NoPretend is **not** a generic linter, security scanner, or TODO counter. It combines TypeScript AST inspection, cross-layer feature graphing, and optional Playwright runtime verification while keeping code private and untouched by default.
+NoPretend audits, maps, verifies, and helps repair incomplete functionality in AI-built React, Next.js, and TypeScript applications—100% locally, without sending code to external AI APIs or modifying your codebase by default.
 
 ---
 
-## Quick Demonstration
+## Genuine Output in Practice
 
-Running the unified non-destructive diagnostic on the built-in multi-layer fixture (`npm run doctor -- ./fixtures/reality-map-app`):
+Running one non-destructive diagnostic command (`nopretend doctor ./fixtures/reality-map-app`) surfaces static stubs, cross-layer feature links, runtime preflight blockers, and pending `PLAN_ONLY` repair proposals together:
 
-```text
-NoPretend Doctor v0.1.0 (default-non-destructive)
-Target: D:\DataThread\fixtures\reality-map-app
-Static: 7 finding(s) across 29 file(s) | Features: 10 (confirmed=51, inferred=0, missing=8) | Repair Plans: 7 (PLAN_ONLY)
-Runtime Preflight: env=unknown, framework=node-http, playwright=ready, baseUrl=unset
-
-Feature: Checkout Page [feature:checkout-page] (confirmed=4, missing=1, findings=1)
-  - [CRITICAL MOCKED] NP-SIM-003 at src/components/checkout/CheckoutPanel.tsx:10 — Payment/checkout handler "handleCheckout" simulates payment completion with a locally generated transaction/order ID without calling Stripe, a payment SDK, or a backend checkout endpoint.
-  - [SCENARIO BLOCKED] scen:checkout-page:form_submission (FORM_SUBMISSION, risk=destructive) — No authorized base URL configured (--base-url). Unknown environment restricts mutation scenarios by default. Payment/checkout operation blocked by default to prevent real financial charges.
-  - [REPAIR PLAN_ONLY] repair:checkout-page (risk=critical, cause=HYPOTHESIS)
-```
-
-Real browser verification (`nopretend verify ./fixtures/reality-map-app --feature "profile update" --base-url http://127.0.0.1:4173 --allow-local --allow-start --start-command "node server.mjs" --no-traces`) independently verifies persistence across reload (`API_READBACK_CONFIRMED`, `NON_INTERCEPTED_HTTP`):
-
-![NoPretend verified profile update screenshot](docs/assets/profile-update-verified.png)
+![NoPretend doctor diagnostic overview](docs/assets/doctor-overview.png)
 
 ---
 
-## Installation
+## The Problem NoPretend Solves
 
-### Requirements
+AI coding assistants routinely generate React and TypeScript applications that compile, pass ESLint, and look polished in demos—while core user workflows quietly pretend to work:
 
-- **Node.js:** `>= 18.18.0`
-- **Playwright (optional):** Declared as an `optionalDependency` for live browser verification (`nopretend verify`).
+- Submitting a checkout form generates `TXN-${Date.now()}` after a `setTimeout` instead of calling Stripe or a backend endpoint.
+- Analytics cards and product catalogs render hardcoded in-memory arrays instead of querying an API or database.
+- Buttons trigger `console.log`, `alert("Coming soon")`, or nothing at all.
+- Profile forms and avatar uploaders only update React state or `URL.createObjectURL` and reset on page refresh.
 
-### Install CLI
+NoPretend is **not** a generic code-quality linter, SAST security scanner, or TODO counter. Its single goal is to find out which advertised user features are real versus simulated, client-only, or disconnected.
+
+---
+
+## What NoPretend Detects
+
+| Rule Prefix | Classification | Example Pattern |
+| --- | --- | --- |
+| `NP-MOCK-*` | `MOCKED` | Production components importing mock fixtures, Faker generators, backend-replacing `.json`, or API/auth routes returning static tokens without database or session calls |
+| `NP-HARD-*` | `HARDCODED` | Fixed dashboard KPIs, static chart time-series, placeholder user identities, and static product/order arrays rendered dynamically |
+| `NP-ACT-*` | `PLACEHOLDER` | Empty event handlers, `console.log`/`alert` stubs, action `TODO`s, permanently disabled buttons, and unwired buttons outside forms/links/wrappers |
+| `NP-SIM-*` | `SUSPICIOUS` / `MOCKED` | `setTimeout` delays mimicking async APIs, synchronous success toasts without persistence, and local checkout/auth confirmations |
+| `NP-STATE-*` | `CLIENT_ONLY` | Forms, profile settings, collection edits, and `URL.createObjectURL` / `FileReader` previews without traceable API, storage, or callback delegation |
+
+Severity (potential impact) and confidence (`HIGH`, `MEDIUM`, `LOW` evidence strength) are always reported independently.
+
+---
+
+## One-Command Quick Start
+
+Start with one non-destructive diagnostic command in any React, Next.js, or TypeScript project:
 
 ```bash
-# Project-local dev dependency (full features including Playwright if supported):
-npm install -D nopretend
-
-# Static analysis & mapping only (skips optional Playwright dependency):
-npm install -D nopretend --omit=optional
-
-# Optional Chromium binary for live runtime verification:
-npx playwright install chromium
+nopretend doctor .
 ```
 
-### Install Agent Skill (Codex, Claude Code, Cursor)
+**What it does (without editing files, launching a browser, or starting your app):**
 
-NoPretend includes a canonical Agent Skill at [`skills/nopretend/SKILL.md`](skills/nopretend/SKILL.md), tested with `npx skills` (`skills@1.11.0`):
-
-```bash
-# Codex & Cursor (installs into .agents/skills/nopretend/SKILL.md):
-npx --yes skills add ./skills/nopretend --skill nopretend --agent codex cursor -p --copy -y
-
-# Claude Code (installs into .claude/skills/nopretend/SKILL.md):
-npx --yes skills add ./skills/nopretend --skill nopretend --agent claude-code -p --copy -y
-```
-
-See [docs/skills-installation.md](docs/skills-installation.md) for updating, uninstalling, verified agent paths, example prompts, and safety boundaries.
+1. Scans source files using 5 context-aware TypeScript AST detectors.
+2. Reconstructs feature flows (`Page -> Component -> Form -> Handler -> API -> Service -> DB`).
+3. Runs runtime safety preflight and explicitly reports every `BLOCKED` or `UNVERIFIED` scenario.
+4. Generates `PLAN_ONLY` repair proposals requiring explicit approval before any code change.
 
 ---
 
-## Quick-Start Commands
+## Installation for CLI
+
+> **Package Status:** `nopretend` is not yet published to the public npm registry (`npm view nopretend` returns `404`). Install and link directly from GitHub source below.
+
+### Clone, Build, and Link Globally
+
+Requirements: **Node.js `>= 18.18.0`** and **Git**.
 
 ```bash
-# 1. Unified non-destructive reality diagnostic across static, graph, preflight, and PLAN_ONLY repairs
-nopretend doctor ./my-app
+git clone https://github.com/07adarsh1/NoPretend.git
+cd NoPretend
+npm install
+npm run build
+npm link
+```
+
+- **Static & Graph Analysis Only (skip optional Playwright):** use `npm install --omit=optional` instead of `npm install`.
+- **Optional Live Browser Verification (`nopretend verify`):** install Playwright's Chromium binary with `npx playwright install chromium`.
+
+Verify from any project directory:
+
+```bash
+nopretend --version
+nopretend doctor . --no-runtime
+```
+
+---
+
+## Agent Skill Installation
+
+NoPretend includes a canonical Agent Skill at [`skills/nopretend/SKILL.md`](skills/nopretend/SKILL.md) compatible with **Codex**, **Claude Code**, and **Cursor** via `npx skills`.
+
+> **Skill vs. CLI:** Installing the Agent Skill provides the AI agent with NoPretend's audit instructions, prompt-injection safeguards, and approval gates. The CLI (`nopretend` from the steps above) must still be built and linked in your environment for the agent to run scans.
+
+```bash
+# Install for Codex and Cursor (.agents/skills/nopretend/SKILL.md) + Claude Code (.claude/skills/nopretend/SKILL.md):
+npx --yes skills add https://github.com/07adarsh1/NoPretend --skill nopretend --agent codex claude-code cursor -p --copy -y
+```
+
+See [docs/skills-installation.md](docs/skills-installation.md) for single-agent flags, updating, uninstalling, verified installation output, and example prompts.
+
+---
+
+## Feature Walkthrough
+
+### 1. Reality Audit & Doctor (`scan` / `doctor`)
+Context-aware AST detectors trace imported helpers, transitive multi-hop persistence modules, component callback props, AI SDK hooks (`useChat`), reusable `<Button type="submit">` wrappers, conditional loading branches, and `Promise.race` / rate-limit timeouts before flagging a finding.
+
+### 2. Feature Reality Map (`map` / `explain` / `graph`)
+Connects frontend pages, components, forms, and handlers across API clients, routes, services, and database models—explicitly labeling `CONFIRMED_STATIC`, `INFERRED_STATIC`, `MISSING_EVIDENCE`, and `RUNTIME_UNVERIFIED`:
+
+![NoPretend feature reality map output](docs/assets/reality-map.png)
+
+### 3. Runtime Reality (`verify` / `runtime-report`)
+When authorized against a non-production server URL, Playwright submits real synthetic interactions, inspects non-intercepted network traffic (`NON_INTERCEPTED_HTTP` vs Playwright/MSW/Service Worker mocks), reloads the browser page, and verifies backend readback persistence (`API_READBACK_CONFIRMED`, `DATABASE_READBACK_CONFIRMED`):
+
+![NoPretend runtime verification screenshot and CLI proof](docs/assets/runtime-verification.png)
+
+### 4. Repair Intelligence (`repair` / `repair-report`)
+Groups related findings and missing graph links into evidence-backed `PLAN_ONLY` proposals distinguishing `HYPOTHESIS` from `CORROBORATED_STATIC_AND_RUNTIME`. Sensitive domains (`AUTH_MODIFICATION`, `PAYMENT_INTEGRATION`, `DATABASE_MIGRATION`, etc.) require extra confirmation, approved edits execute inside isolated Git worktrees, and findings never mark `RESOLVED` when runtime checks are blocked:
+
+![NoPretend repair plan output](docs/assets/repair-plan.png)
+
+---
+
+## CLI Command Reference
+
+| Command | Purpose | Default Safety |
+| --- | --- | --- |
+| `nopretend doctor <target>` | Unified static + graph + preflight + repair-plan summary | Non-destructive, `PLAN_ONLY` |
+| `nopretend scan <target>` | 5-detector AST static audit (`terminal`, `json`, `markdown`) | Read-only static analysis |
+| `nopretend map <target>` | Build Feature Reality Map report | Read-only static analysis |
+| `nopretend explain --feature <name> <target>` | Inspect full multi-layer evidence chain for one feature | Read-only static analysis |
+| `nopretend graph <target>` | Export deterministic versioned Graph IR (`json`) | Read-only static analysis |
+| `nopretend verify <target>` | Execute safe Playwright runtime & persistence scenarios | Blocks unknown/prod mutations & payments |
+| `nopretend repair <target> --plan` | Propose grouped fixes and risk/approval requirements | `PLAN_ONLY`; Git worktree isolated on `--apply` |
+
+<details>
+<summary>Common CLI flags and developer scripts</summary>
+
+```bash
+# Unified diagnostic without Playwright runtime checks, exported to Markdown
 nopretend doctor ./my-app --no-runtime --format markdown --output ./nopretend-doctor.md
 
-# 2. Static reality audit only (terminal summary + JSON + Markdown)
-nopretend scan ./my-app
+# Static JSON report filtered to high/critical findings
 nopretend scan ./my-app --format json --severity high
 
-# 3. Phase 2 Feature Reality Map & Graph IR
-nopretend map ./my-app
-nopretend explain --feature "profile update" ./my-app
-nopretend graph ./my-app --format json
+# Safe runtime scenario dry-run (no browser launched)
+nopretend verify ./my-app --dry-run --base-url http://127.0.0.1:3000
 
-# 4. Phase 3 / 3.1 Runtime Verification (dry-run never launches a browser)
-nopretend verify ./my-app --dry-run
+# Live local verification without binary trace recording
 nopretend verify ./my-app --feature "profile update" --base-url http://127.0.0.1:3000 --allow-local --no-traces
-nopretend runtime-report ./artifacts/runtime/report.json
 
-# 5. Phase 4 Approval-Gated Repair Planning (always defaults to PLAN_ONLY)
-nopretend repair ./my-app --plan
-nopretend repair ./my-app --feature "profile update" --plan
-nopretend repair ./my-app --apply <repair-id> --approve <repair-id> --confirm-sensitive
+# Isolated approval-gated repair execution
+nopretend repair ./my-app --apply repair:profile-draft-page --approve repair:profile-draft-page
 ```
 
-When running directly from this repository during development:
-
-```bash
-npm run doctor -- ./fixtures/reality-map-app
-npm run scan -- ./fixtures/suspicious-app
-npm run map -- ./fixtures/reality-map-app
-npm run verify -- ./fixtures/reality-map-app --dry-run
-npm run repair -- ./fixtures/reality-map-app --plan
-```
-
----
-
-## Feature List
-
-- **5 AST-Based Static Detectors:** Mock data & stub API endpoints, hardcoded stats/product catalogs/charts, placeholder buttons & dead handlers, simulated `setTimeout`/payment confirmations, and client-only state/upload mutations — with explicit separation between **severity** (impact) and **confidence** (evidence strength).
-- **Deterministic Feature Reality Map (`Graph IR v1.0.0`):** Groups pages, components, forms, handlers, API clients, routes, services, and database models/operations into feature slices with `CONFIRMED_STATIC`, `INFERRED_STATIC`, `MISSING_EVIDENCE`, and `RUNTIME_UNVERIFIED` edge statuses.
-- **Playwright Runtime Reality Engine (`v1.1.0`):** Distinguishes `NON_INTERCEPTED_HTTP`, `MOCKED_RESPONSE` (Playwright route interception, MSW, Service Workers), and `BACKEND_ORIGIN_UNVERIFIED`, plus `DATABASE_READBACK_CONFIRMED`, `API_READBACK_CONFIRMED`, `UI_PERSISTED_AFTER_RELOAD`, and `PERSISTENCE_UNVERIFIED`.
-- **Approval-Gated Repair Intelligence (`v1.0.0`):** Groups findings into `PLAN_ONLY` proposals, distinguishes root-cause `HYPOTHESIS` vs `CORROBORATED_STATIC_AND_RUNTIME`, isolates edits inside temporary Git worktrees, protects uncommitted user modifications, and refuses to mark findings `RESOLVED` when runtime verification is blocked.
-- **Non-Destructive `doctor` Command:** Surfaces static findings, feature graph coverage, blocked/unverified runtime scenarios, and pending repair plans in one view without ever mutating code or launching unauthorized commands.
+</details>
 
 ---
 
 ## Architecture
 
-```text
-src/
-├── cli/         # Commander CLI (doctor, scan, map, explain, graph, report, verify, runtime-report, repair, repair-report)
-├── config/      # Configuration defaults, loader, suppression matching
-├── detectors/   # 5 TypeScript AST detectors (mock, hardcoded, placeholder, simulated-success, client-only)
-├── scanner/     # File discovery, role classification, project index, deduplication
-├── graph/       # Feature discovery, node extractor, relationship mapper, Graph IR engine
-├── runtime/     # Safety preflight, scenario planner, Playwright runner, network & persistence verifiers, evidence collector
-├── repair/      # Root-cause analyzer, planner, approval gates, Git worktree change monitor, executor, verifier
-├── doctor/      # Unified non-destructive orchestrator (DoctorEngine)
-├── reporters/   # Terminal, JSON, and Markdown reporters across static, graph, runtime, repair, and doctor modes
-└── types/       # Zod schemas and TypeScript contracts (Zod v4)
+```mermaid
+flowchart LR
+  A["Repository\n(React / Next.js / TS)"] --> B["Static Analysis\n(5 AST Detectors + Multi-Hop Index)"]
+  B --> C["Feature Reality Graph\n(Page -> Handler -> API -> Service -> DB)"]
+  C --> D["Runtime Verification\n(Preflight + Playwright + Persistence Readback)"]
+  C --> E["Repair Planning\n(PLAN_ONLY Proposals + Root-Cause Hypothesis)"]
+  D --> E
+  E --> F["Explicit Approval\n(+ Sensitive-Domain Confirmation)"]
+  F --> G["Isolated Execution & Re-verification\n(Git Worktree + Static/Test/Runtime Comparison)"]
 ```
 
----
-
-## Example Reality Report Excerpt
-
-```text
-NoPretend Runtime Reality Engine v0.1.0 (LIVE)
-Target: D:\DataThread\fixtures\reality-map-app
-Environment: local | Framework: node-http | Base URL: http://127.0.0.1:4173 | Playwright: ready
-
-Summary (1 scenario(s) in 5029ms): PASS=1 FAIL=0 BLOCKED=0 UNVERIFIED=0 SKIPPED=0
-
-  [RUNTIME_PASS] scen:profile-update-page:refresh_persistence (Profile Update Page)
-    Result: Scenario assertions passed using NON_INTERCEPTED_HTTP observation in this environment. Persistence level: API_READBACK_CONFIRMED. Passing does not prove universal production correctness.
-    Network: GET http://127.0.0.1:4173/api/profile -> 200 (NON_INTERCEPTED_HTTP); PATCH http://127.0.0.1:4173/api/profile -> 200 (NON_INTERCEPTED_HTTP); GET http://127.0.0.1:4173/api/profile -> 200 (NON_INTERCEPTED_HTTP); GET http://127.0.0.1:4173/api/profile -> 200 (NON_INTERCEPTED_HTTP)
-```
+- **Never edits unapproved code:** All diagnostic commands (`doctor`, `scan`, `map`, `verify`, `repair --plan`) leave application files untouched.
+- **No false `RESOLVED` claims:** Disappearance of static warnings alone returns `PARTIALLY_RESOLVED` or `VERIFICATION_BLOCKED` unless targeted runtime/test checks pass.
 
 ---
 
 ## Runtime Safety & Privacy
 
-- **Zero External Code Transmission:** Static and graph analyses run 100% locally via the TypeScript Compiler API.
-- **No Shell String Execution:** Server startup and Git worktree operations execute explicit binaries/arguments with `shell: false`.
-- **Default Environment & Network Blocking:** Unknown and production environments block mutation and payment scenarios (`RUNTIME_BLOCKED`). Loopback and private LAN URLs require explicit `--allow-local` / `--allow-internal` flags.
-- **Secret Redaction & Trace Disclosure:** `Authorization`, `Cookie`, `Set-Cookie`, `x-api-key`, Bearer/JWT strings, and sensitive URL query params are stripped from structured JSON/Markdown logs. **Binary Playwright `.zip` trace files are NOT sanitized (`tracesSanitized: false`)** — disable them with `--no-traces` on sensitive apps.
-- **Non-Destructive Defaults:** Neither `doctor`, `scan`, `map`, `verify`, nor `repair --plan` modifies application files.
+- **Local-First Analysis:** Zero repository source files or findings leave your machine.
+- **No Shell String Execution:** Child processes for authorized server startup and Git worktree operations execute explicit commands/arguments with `shell: false`.
+- **Network & Environment Guards:** Loopback (`--allow-local`) and private LAN (`--allow-internal`) targets require opt-in flags; production targets and payment/deletion operations block mutations by default (`RUNTIME_BLOCKED`).
+- **Redaction & Trace Disclosure:** `Authorization`, `Cookie`, `Set-Cookie`, `x-api-key`, Bearer/JWT secrets, and sensitive query parameters are stripped from JSON/Markdown logs. **Binary Playwright `.zip` trace files are NOT sanitized (`tracesSanitized: false`)**—disable them with `--no-traces` when scanning sensitive apps.
 
-See [SECURITY.md](SECURITY.md) for the full threat model and reporting process.
+See [SECURITY.md](SECURITY.md) for the complete security model.
 
 ---
 
-## Benchmark Methodology & Observed Results
+## Benchmarks & Independent Evaluation
 
-NoPretend strictly separates **synthetic controlled benchmarks** from **real-world external repository evaluations**.
+NoPretend strictly separates **synthetic controlled benchmarks** from **external open-source evaluations**. Full tables and line-level adjudications live in [docs/benchmarks.md](docs/benchmarks.md), [evaluation/external/ADJUDICATION.md](evaluation/external/ADJUDICATION.md), and [evaluation/external/METHODOLOGY.md](evaluation/external/METHODOLOGY.md).
 
-### 1. Synthetic Evaluation Suites (Reproducible Offline)
+| Evaluation Suite | Scope | Files / Cases | Observed Result | Important Scope Note |
+| --- | --- | --- | --- | --- |
+| **Synthetic Static** (`npm run eval`) | 54 controlled unit cases + 2 fixtures | 54 cases | `TP=25, TN=29, FP=0, FN=0` (**100.0%**) | Controlled synthetic cases only; not production accuracy |
+| **Synthetic Runtime** (`npm run eval:runtime`) | 10 local Playwright & safety cases | 10 scenarios | `10/10` (**100.0%**) | Controlled local HTTP fixture scenarios only |
+| **External Dev Set Baseline** (Phase 5) | 5 MIT Next.js apps (`crawlseo`, `shopco`, `ollama-ui`, `SprintEase`, `nexdrive`) | 717 files | `TP=17, FP=17` (**50.0%** prec., 2.37% FPR/file) | Initial uncalibrated baseline; archived in [`baseline-phase5.json`](evaluation/external/baseline-phase5.json) |
+| **External Dev Set Updated** (Phase 5.1, `npm run eval:external`) | Same 5 pinned MIT repos | 717 files | `TP=17, FP=0, FN=0` (**100.0%** prec., 0.00% FPR/file) | Manually adjudicated error-analysis set tuned in Phase 5.1 |
+| **Blind Holdout Set** (Phase 5.1, untuned) | 3 unseen MIT repos (`marketing-dashboard`, `auto-crm`, `enterprise-commerce`) | 493 files | `TP=2, FP=8` (**20.0%** prec., 1.62% FPR/file) | Frozen *before* inspection; exposes real unseen generalization gaps |
 
-- **Static Benchmark (`npm run eval`):** 54 independently labeled cases (`evaluation/cases/labeled-cases.ts`) across all 5 detectors + `fixtures/suspicious-app` and `fixtures/legitimate-app`:
-  - **Result:** `TP=25`, `TN=29`, `FP=0`, `FN=0`, Precision `100.0%`, Recall `100.0%`; `suspicious-app` = `19` findings, `legitimate-app` = `0` findings.
-- **Runtime Benchmark (`npm run eval:runtime`):** 10 live/safety runtime cases (`evaluation/runtime-benchmark.ts`) covering real backend persistence, Playwright route mocking, Service Worker responses, `localStorage`-only persistence, UI-only file preview, blocked unknown/production/destructive runs, and unauthorized server startup:
-  - **Result:** `10/10` (`100.0%`).
-
-### 2. External Open-Source Repository Evaluation (`npm run eval:external`)
-
-Evaluated read-only across **5 independently developed MIT-licensed Next.js/TypeScript repositories** (`717` total files scanned; zero edits or dependency installations inside evaluated repos). Baseline findings, adjudications, and methodology are preserved in [`evaluation/external/ADJUDICATION.md`](evaluation/external/ADJUDICATION.md), [`evaluation/external/baseline-phase5.json`](evaluation/external/baseline-phase5.json), and [`evaluation/external/METHODOLOGY.md`](evaluation/external/METHODOLOGY.md).
-
-#### Before-and-After Summary (Phase 5 -> Phase 5.1)
-
-| Category | Repository (MIT) | Files | Phase 5 Baseline (TP/FP, Prec.) | Phase 5.1 Updated (TP/FP, Prec.) | Scan Time | Graph Edges (Conf / Inf / Miss) |
-| --- | --- | --- | --- | --- | --- | --- |
-| SaaS Dashboard | `crawlseo/crawlseo` (`b990609`) | 291 | 12 (`0 / 12`, 0.0%) | **0 (`0 / 0`, N/A)** | 1345 ms | `1145 / 18 / 56` |
-| E-commerce | `mohammadoftadeh/next-ecommerce-shopco` (`f360acb`) | 77 | 12 (`12 / 0`, 100.0%) | **12 (`12 / 0`, 100.0%)** | 350 ms | `78 / 0 / 1` |
-| AI Chatbot | `jakobhoeg/nextjs-ollama-llm-ui` (`79c53f4`) | 55 | 7 (`3 / 4`, 42.9%) | **3 (`3 / 0`, 100.0%)** | 268 ms | `73 / 0 / 15` |
-| Project Management | `RicardoGEsteves/SprintEase` (`42c775d`) | 138 | 3 (`2 / 1`, 66.7%) | **2 (`2 / 0`, 100.0%)** | 508 ms | `182 / 0 / 12` |
-| File Management | `DiegoLibonati/nexdrive` (`ff726a4`) | 156 | 0 (`0 / 0`, N/A) | **0 (`0 / 0`, N/A)** | 558 ms | `162 / 42 / 51` |
-
-- **Phase 5.1 Aggregate External Metrics (`717` files, `3029 ms` scan total, `478.08 MB` peak RSS):**
-  - Static Precision: **`100.0%`** (`TP=17`, `FP=0`, `FN=0` over adjudicated dev set; up from `50.0%` baseline)
-  - False-Positive Rate: **`0.0%` per finding** / **`0.00%` per file** (down from `50.0%` per finding / `2.37%` per file)
-  - Per-Detector Precision: `hardcoded-data` **`100.0%`** (`3/3`), `placeholder-action` **`100.0%`** (`9/9`), `simulated-success` **`100.0%`** (`1/1`), `client-only-state` **`100.0%`** (`4/4`), `mock-data` `N/A` (`0/0` findings)
-  - Feature Graph, Runtime (unstarted preflight safety), Persistence (unstarted), and Repair (`PLAN_ONLY` / `VERIFICATION_BLOCKED`) Accuracy: **`100.0%`**
-
-### 3. Blind Holdout External Evaluation (Untuned)
-
-To measure generalization without overfitting, NoPretend's detectors were **frozen before inspecting code or findings** across **3 additional MIT-licensed Next.js repositories** (`493` files; see [`evaluation/external/results/latest-holdout-eval.md`](evaluation/external/results/latest-holdout-eval.md)):
-
-| Category | Repository (MIT) | Commit | Files | Findings (TP / FP) | Holdout Precision | FPR / File |
-| --- | --- | --- | --- | --- | --- | --- |
-| CRM / Marketing Ops | `builderz-labs/marketing-dashboard` | `2017436` | 153 | 2 (`0 / 2`) | 0.0% | 1.31% |
-| AI CRM | `soyenriquerocha/auto-crm` | `d8c4666` | 76 | 1 (`1 / 0`) | 100.0% | 0.00% |
-| E-commerce Monorepo | `Blazity/enterprise-commerce` | `fda12d6` | 264 | 7 (`1 / 6`) | 14.3% | 2.27% |
-
-- **Blind Holdout Aggregate (`493` files):** `10` findings (`TP=2`, `FP=8`), **`20.0%` holdout precision**, **`1.62%` false-positive rate per file**. NoPretend caught genuine un-wired UI actions (an un-wired notification bell button in `auto-crm` and a `<Button type="submit">` outside `<form>` in `enterprise-commerce`), while exposing 4 real-world generalization gaps listed below.
+- **Per-detector Phase 5.1 precision (external dev set):** `hardcoded-data` `100.0%` (`3/3`), `placeholder-action` `100.0%` (`9/9`), `simulated-success` `100.0%` (`1/1`), `client-only-state` `100.0%` (`4/4`), `mock-data` `N/A` (`0` flagged).
+- **Runtime & repair metrics on unstarted external repositories** reflect safety/preflight blocking (`RUNTIME_BLOCKED`, `PERSISTENCE_UNVERIFIED`, `VERIFICATION_BLOCKED`), **not** live execution of third-party backends. No universal production accuracy is claimed.
 
 ---
 
 ## Known Limitations
 
-- **Unseen monorepo path resolution & HTML patterns (surfaced by Blind Holdout):**
-  - Bare non-relative `tsconfig` `baseUrl` imports (e.g. `import { submitReview } from "app/actions/..."`) are treated as external packages rather than resolved transitively.
-  - External HTML5 `<Button form="formId" type="submit">` bindings outside JSX `<form>` elements can still trigger `NP-ACT-006`.
-  - Imperative DOM event wiring (`document.querySelector(".burger").addEventListener("click", ...)`) in separate scripts and purely visual `useEffect` clock/resize/toast stores (`setLastSync`, `setViewport`) can still produce false positives (`1.62%` FPR per file observed on the blind holdout set).
-- **Multi-hop static bounds:** Cross-file persistence resolution propagates up to 4 hops (`export` chains, ORMs, AI SDK hooks, enclosing `fetch` callbacks); dynamic DI or runtime-only handlers remain `INFERRED_STATIC` / `MISSING_EVIDENCE` until verified at runtime.
-- **Unstarted apps cannot prove persistence:** Without an authorized running server URL, NoPretend refuses to guess live persistence (`RUNTIME_BLOCKED` / `PERSISTENCE_UNVERIFIED`).
-- **Optional Playwright availability:** Live `verify` requires Chromium (`npx playwright install chromium`); CI environments without browsers should use `--dry-run` or `--no-runtime`.
-- **No arbitrary trust scores:** NoPretend refuses to assign scalar percentage health scores or claim a feature is production-ready from static inspection alone.
+- **Untuned blind holdout generalization gaps (`20.0%` precision, `1.62%` FPR/file):**
+  - Bare non-relative `tsconfig` `baseUrl` monorepo imports (`import { submitReview } from "app/actions/..."`) do not resolve without `@/`, `~/`, or relative prefixes.
+  - External HTML5 `<Button form="formId" type="submit">` controls outside JSX `<form>` elements still trigger `NP-ACT-006`.
+  - Imperative `document.querySelector(...)` click listeners in standalone inline scripts and UI-only `useEffect` clock/resize/toast stores (`setLastSync`, `setViewport`, `useToast`) still trigger heuristics.
+- **Multi-hop static boundary:** Cross-file persistence propagation stops at 4 hops; dynamic dependency injection requires Playwright runtime verification.
+- **Static analysis never proves a feature works:** Passing `scan` or `map` only summarizes static wiring evidence; real correctness requires runtime persistence checks.
+- **Optional Playwright dependency:** Live `verify` requires Chromium (`npx playwright install chromium`); environments without browsers should use `--dry-run` or `--no-runtime`.
 
 ---
 
-## Contributing
+## Contributing & License
 
-See [CONTRIBUTING.md](CONTRIBUTING.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md), [SECURITY.md](SECURITY.md), and [CHANGELOG.md](CHANGELOG.md).
+Contributions that improve context resolution, strengthen false-positive controls, or add verified benchmark cases are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md), [SECURITY.md](SECURITY.md), and [CHANGELOG.md](CHANGELOG.md).
 
-## License
-
-[MIT](LICENSE)
+Licensed under the [MIT License](LICENSE).

@@ -16,7 +16,7 @@
   ],
   "repository": {
     "type": "git",
-    "url": "https://github.com/nopretend-dev/nopretend.git"
+    "url": "https://github.com/07adarsh1/NoPretend.git"
   },
   "type": "module",
   "main": "./dist/index.js",

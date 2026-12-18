@@ -199,36 +199,70 @@ export function createRealityMapAppServer() {
     if (pathname === '/profile') {
       res.end(
         renderPage(
-          'Profile Update',
-          `<h1>Profile Update</h1>
-           <form id="profile-form">
-             <input type="text" aria-label="Name" name="name" value="${escapeHtml(state.profile.name)}" />
-             <textarea aria-label="Bio" name="bio">${escapeHtml(state.profile.bio)}</textarea>
-             <button type="submit">Update Profile</button>
-           </form>
-           <p id="saved-name">${escapeHtml(state.profile.name)}</p>
-           <p id="saved-bio">${escapeHtml(state.profile.bio)}</p>
-           <script>
-             fetch('/api/profile').then(r => r.json()).then(data => {
-               if (data.profile) {
-                 document.getElementById('saved-name').textContent = data.profile.name;
-                 document.getElementById('saved-bio').textContent = data.profile.bio;
-               }
-             });
-             document.getElementById('profile-form').addEventListener('submit', async (e) => {
-               e.preventDefault();
-               const name = e.target.name.value;
-               const bio = e.target.bio.value;
-               const r = await fetch('/api/profile', {
-                 method: 'PATCH',
-                 headers: { 'Content-Type': 'application/json' },
-                 body: JSON.stringify({ name, bio })
-               });
-               const data = await r.json();
-               document.getElementById('saved-name').textContent = data.profile.name;
-               document.getElementById('saved-bio').textContent = data.profile.bio;
-             });
-           </script>`
+          'Account Profile Settings — Reality App',
+          `<main class="shell">
+            <header class="page-head">
+              <span class="eyebrow">Account Workspace</span>
+              <h1>Profile Update</h1>
+              <p class="subtitle">Updates persist to <code>PATCH /api/profile</code> and rehydrate from <code>GET /api/profile</code> on page reload.</p>
+            </header>
+            <div class="grid">
+              <section class="card">
+                <h2>Edit Profile</h2>
+                <form id="profile-form" class="form-stack">
+                  <label class="field">
+                    <span>Display Name</span>
+                    <input type="text" aria-label="Name" name="name" value="${escapeHtml(state.profile.name)}" />
+                  </label>
+                  <label class="field">
+                    <span>Role / Bio</span>
+                    <textarea aria-label="Bio" name="bio" rows="3">${escapeHtml(state.profile.bio)}</textarea>
+                  </label>
+                  <div class="actions">
+                    <button type="submit" class="btn-primary">Update Profile</button>
+                  </div>
+                </form>
+              </section>
+              <aside class="card card-muted">
+                <div class="card-header-row">
+                  <h2>Persisted Profile State</h2>
+                  <span class="pill" id="sync-badge">GET /api/profile</span>
+                </div>
+                <dl class="kv-list">
+                  <div class="kv-row">
+                    <dt>Name</dt>
+                    <dd><p id="saved-name">${escapeHtml(state.profile.name)}</p></dd>
+                  </div>
+                  <div class="kv-row">
+                    <dt>Bio</dt>
+                    <dd><p id="saved-bio">${escapeHtml(state.profile.bio)}</p></dd>
+                  </div>
+                </dl>
+              </aside>
+            </div>
+          </main>
+          <script>
+            fetch('/api/profile').then(r => r.json()).then(data => {
+              if (data.profile) {
+                document.getElementById('saved-name').textContent = data.profile.name;
+                document.getElementById('saved-bio').textContent = data.profile.bio;
+              }
+            });
+            document.getElementById('profile-form').addEventListener('submit', async (e) => {
+              e.preventDefault();
+              const name = e.target.name.value;
+              const bio = e.target.bio.value;
+              const r = await fetch('/api/profile', {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name, bio })
+              });
+              const data = await r.json();
+              document.getElementById('saved-name').textContent = data.profile.name;
+              document.getElementById('saved-bio').textContent = data.profile.bio;
+              document.getElementById('sync-badge').textContent = 'PATCH 200 OK';
+            });
+          </script>`
         )
       );
       return;
@@ -399,7 +433,130 @@ export function createRealityMapAppServer() {
 }
 
 function renderPage(title, body) {
-  return `<!doctype html><html><head><meta charset="utf-8"/><title>${escapeHtml(title)}</title></head><body>${body}</body></html>`;
+  return `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>${escapeHtml(title)}</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0d1117;
+      --surface: #161b22;
+      --surface-muted: #12171f;
+      --border: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #2ea043;
+      --accent-hover: #3fb950;
+      --pill-bg: rgba(46, 160, 67, 0.14);
+      --pill-fg: #7ee787;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      display: flex;
+      justify-content: center;
+      padding: 36px 24px;
+    }
+    .shell { width: 100%; max-width: 820px; }
+    .page-head { margin-bottom: 24px; }
+    .eyebrow {
+      display: inline-block;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    h1 { margin: 0 0 6px; font-size: 24px; font-weight: 600; letter-spacing: -0.02em; }
+    h2 { margin: 0; font-size: 15px; font-weight: 600; }
+    .subtitle { margin: 0; font-size: 13px; color: var(--muted); }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      background: rgba(110, 118, 129, 0.16);
+      padding: 2px 6px;
+      border-radius: 5px;
+      color: #c9d1d9;
+    }
+    .grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 18px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .card-muted { background: var(--surface-muted); }
+    .card-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .pill {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--pill-bg);
+      color: var(--pill-fg);
+      border: 1px solid rgba(63, 185, 80, 0.35);
+    }
+    .form-stack { display: flex; flex-direction: column; gap: 14px; margin-top: 14px; }
+    .field { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--muted); }
+    .field input, .field textarea {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 12px;
+      color: var(--text);
+      font-size: 14px;
+      font-family: inherit;
+    }
+    .field input:focus, .field textarea:focus {
+      outline: none;
+      border-color: #58a6ff;
+    }
+    .actions { display: flex; justify-content: flex-end; margin-top: 4px; }
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+      border: 1px solid rgba(240, 246, 252, 0.1);
+      border-radius: 8px;
+      padding: 9px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .kv-list { margin: 0; display: flex; flex-direction: column; gap: 14px; }
+    .kv-row {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+    .kv-row dt {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .kv-row dd { margin: 0; }
+    .kv-row p { margin: 0; font-size: 14px; color: var(--text); word-break: break-word; }
+  </style>
+</head>
+<body>${body}</body>
+</html>`;
 }
 
 function escapeHtml(text) {

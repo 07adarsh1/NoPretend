@@ -1,89 +1,81 @@
 # Agent Skill Installation Guide
 
-NoPretend ships a canonical Agent Skill definition at `skills/nopretend/SKILL.md`. Installation, listing, updating, and removal were verified locally with `skills@1.11.0` (`npx skills`).
+NoPretend ships a canonical Agent Skill definition at [`skills/nopretend/SKILL.md`](../skills/nopretend/SKILL.md). Installation, tracking, updating, and removal have been verified locally with `npx skills` (`skills@1.11.0`) directly from `https://github.com/07adarsh1/NoPretend`.
 
-## Prerequisites
+## Skill vs. CLI Dependency
 
-1. **Node.js & npm:** Node.js `>= 18.18.0` on Windows, macOS, or Linux.
-2. **NoPretend CLI:** Install `nopretend` globally or inside your project so your coding agent can invoke `nopretend doctor`, `scan`, `map`, `verify`, and `repair`:
+Installing the **Agent Skill** gives your coding agent the audit workflow, severity/confidence rubric, prompt-injection defense rules, and approval boundaries. However, **the skill executes the local `nopretend` CLI**—your environment still needs the CLI built and linked (since `nopretend` is not yet published on the public npm registry).
 
-```bash
-npm install -D nopretend
-# or globally:
-npm install -g nopretend
-```
+---
 
-3. **Optional Playwright & Chromium (for live `nopretend verify` browser checks):**
+## Step 1: Install & Link the NoPretend CLI
 
-Playwright is declared as an `optionalDependency`. Static scanning (`scan`, `map`, `doctor --no-runtime`) works without Playwright (`npm install --omit=optional`). To enable live runtime verification:
+Requirements: **Node.js `>= 18.18.0`** on Windows, macOS, or Linux.
 
 ```bash
-npx playwright install chromium
+git clone https://github.com/07adarsh1/NoPretend.git
+cd NoPretend
+npm install
+npm run build
+npm link
 ```
 
-## Installing the Skill
+- **Static & Graph Only (skip Playwright download):** replace `npm install` with `npm install --omit=optional`.
+- **Optional Live Browser Verification (`nopretend verify`):** run `npx playwright install chromium` after installing.
 
-Tested via `npx --yes skills add` into `.agents/skills/nopretend/SKILL.md` (universal path for Codex and Cursor) and `.claude/skills/nopretend/SKILL.md` (Claude Code):
+Verify from another project directory:
+
+```bash
+nopretend --version
+```
+
+---
+
+## Step 2: Install the Agent Skill
+
+Run inside your target application directory using `npx skills`:
 
 ### Codex & Cursor
 
 ```bash
-# Project-scoped install (recommended):
-npx --yes skills add ./skills/nopretend --skill nopretend --agent codex cursor -p --copy -y
-
-# Or from npm/GitHub repository source once published:
-npx --yes skills add <owner-or-path>/nopretend --skill nopretend --agent codex cursor -p --copy -y
+# Project-scoped install (.agents/skills/nopretend/SKILL.md):
+npx --yes skills add https://github.com/07adarsh1/NoPretend --skill nopretend --agent codex cursor -p --copy -y
 ```
 
-- **Target path created:** `.agents/skills/nopretend/SKILL.md`
-- Both Codex and Cursor read the universal `.agents/skills/` layout installed by `skills add`.
+- **Installed path:** `.agents/skills/nopretend/SKILL.md` (universal agent layout read by Codex and Cursor).
 
 ### Claude Code
 
 ```bash
-# Project-scoped install:
-npx --yes skills add ./skills/nopretend --skill nopretend --agent claude-code -p --copy -y
+# Project-scoped install (.claude/skills/nopretend/SKILL.md):
+npx --yes skills add https://github.com/07adarsh1/NoPretend --skill nopretend --agent claude-code -p --copy -y
 
-# User-global install (optional):
-npx --yes skills add ./skills/nopretend --skill nopretend --agent claude-code -g --copy -y
+# Or combine all three verified targets in one command:
+npx --yes skills add https://github.com/07adarsh1/NoPretend --skill nopretend --agent codex claude-code cursor -p --copy -y
 ```
 
-- **Target path created:** `.claude/skills/nopretend/SKILL.md` (project scope) or `~/.claude/skills/nopretend/SKILL.md` (global scope).
+- **Installed path:** `.claude/skills/nopretend/SKILL.md`
+
+---
 
 ## Updating & Uninstalling
 
-Check tracked status:
-
 ```bash
+# Inspect tracked project skills:
 npx --yes skills ls -p
-```
 
-Update installed skills:
-
-```bash
+# Update installed skill from upstream:
 npx --yes skills update nopretend -p -y
-```
 
-Uninstall cleanly:
-
-```bash
+# Remove installed skill:
 npx --yes skills remove nopretend -p -y
 ```
 
-Add `-g` instead of `-p` if you installed at global user scope.
-
-> **Verification Note:** The CLI installation paths and tracking behavior above were directly tested with `skills@1.11.0` (`add --agent codex claude-code cursor -p --copy`, `ls -p --json`, and `remove nopretend -p -y`). End-to-end interactive IDE session activation depends on your host agent version reading `.agents/skills/` or `.claude/skills/`.
+> **Verification Scope:** CLI linkage (`git clone` -> `npm install --omit=optional` -> `npm run build` -> `npm link` -> `nopretend doctor . --no-runtime`) and GitHub skill installation (`npx --yes skills add https://github.com/07adarsh1/NoPretend --skill nopretend --agent codex claude-code cursor -p --copy -y`) were verified locally from a clean consumer project directory. Interactive host-agent trigger invocation inside desktop IDE UIs depends on each agent's own runtime loader.
 
 ## Example Prompts
 
-- *"Run `nopretend doctor . --no-runtime` and summarize which features have un-wired buttons, hardcoded metrics, or client-only persistence."*
-- *"Map the checkout and profile-update features with `nopretend map .`, then inspect the cited files to tell me which connections are real vs missing."*
-- *"Run `nopretend verify . --dry-run --base-url http://127.0.0.1:3000` and show which runtime scenarios can run safely vs remain blocked."*
-- *"Prepare a `PLAN_ONLY` repair proposal (`nopretend repair . --plan --feature 'profile update'`) and wait for my approval before touching code."*
-
-## Runtime Safety Limitations
-
-- `nopretend doctor` and `nopretend repair` **never edit target files automatically**; repairs default to `PLAN_ONLY` and require explicit approval plus Git isolation.
-- Unknown or production base URLs block mutation and payment scenarios by default (`RUNTIME_BLOCKED`).
-- Binary Playwright `.zip` traces are **not sanitized** (`tracesSanitized: false`) and may retain DOM/storage/session state; disable traces with `--no-traces` on sensitive apps.
-- Static analysis and skill inspection alone never prove a feature works in production without runtime verification against a real backend.
+- *"Run `nopretend doctor . --no-runtime` and tell me which features have unwired buttons, hardcoded KPIs, or client-only state."*
+- *"Map the checkout and profile-update features with `nopretend explain --feature 'profile update' .`, then inspect the cited files."*
+- *"Plan non-destructive browser checks with `nopretend verify . --dry-run --base-url http://127.0.0.1:3000`."*
+- *"Generate a `PLAN_ONLY` repair proposal using `nopretend repair . --plan` and wait for my explicit approval before changing any file."*
