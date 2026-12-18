@@ -5,17 +5,17 @@ metadata:
   category: quality-audit
   version: "0.1.0"
   triggers: nopretend, reality audit, mock data, hardcoded data, placeholder button, fake API, client-only state
-  compatibility: "Node.js >= 18.18.0 on Windows, macOS, and Linux (local-first; no external API required)"
+  compatibility: "Node.js >= 22.0.0 on Windows, macOS, and Linux (standalone analysis is local; no external API required)"
 ---
 
 # NoPretend — Reality Audit Skill
 
-Find out what is real in an AI-built React, Next.js, or TypeScript application without sending repository contents to external services or modifying the target codebase prematurely.
+Find out what is real in an AI-built React, Next.js, or TypeScript application locally, without standalone scans uploading repository contents or modifying the target codebase prematurely.
 
 ## Environment Compatibility
 
-- **Runtime:** Node.js `>= 18.18.0` and npm (tested on Windows PowerShell, macOS, and Linux).
-- **Privacy & Isolation:** Runs 100% locally via TypeScript AST static analysis. Never sends source code to external LLMs/services and never runs `npm install` inside the scanned target repository.
+- **Runtime:** Node.js `>= 22.0.0` (Node 22 and 24 LTS targets) and npm on Windows PowerShell, macOS, and Linux.
+- **Privacy & Isolation:** Standalone NoPretend runs locally via TypeScript AST static analysis and does not itself upload source code or generated reports. When run through an external coding agent, that agent provider's own data handling policies govern repository context sent to the agent. Never run `npm install` inside the scanned target repository.
 - **Referenced Scripts (from the NoPretend repository root):**
   - `npm run doctor -- <target-path>` — Runs the unified non-destructive Phase 5 diagnostic across static audit, feature mapping, runtime preflight, and `PLAN_ONLY` repair plans.
   - `npm run scan -- <target-path>` — Runs the local scanner and generates terminal, Markdown (`nopretend-report.md`), and JSON (`nopretend-report.json`) outputs.

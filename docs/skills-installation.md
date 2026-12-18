@@ -10,7 +10,7 @@ Installing the **Agent Skill** gives your coding agent the audit workflow, sever
 
 ## Step 1: Install & Link the NoPretend CLI
 
-Requirements: **Node.js `>= 18.18.0`** on Windows, macOS, or Linux.
+Requirements: **Node.js `>= 22.0.0`** on Windows, macOS, or Linux.
 
 ```bash
 git clone https://github.com/07adarsh1/NoPretend.git

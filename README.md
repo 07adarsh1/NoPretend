@@ -6,9 +6,9 @@ Open-source reality intelligence for AI-generated applications.
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![CI](https://github.com/07adarsh1/NoPretend/actions/workflows/ci.yml/badge.svg)](https://github.com/07adarsh1/NoPretend/actions/workflows/ci.yml)
-[![Node.js >= 18.18.0](https://img.shields.io/badge/node-%3E%3D18.18.0-339933.svg)](package.json)
+[![Node.js >= 22.0.0](https://img.shields.io/badge/node-%3E%3D22.0.0-339933.svg)](package.json)
 
-NoPretend audits, maps, verifies, and helps repair incomplete functionality in AI-built React, Next.js, and TypeScript applications—100% locally, without sending code to external AI APIs or modifying your codebase by default.
+NoPretend audits, maps, and verifies incomplete functionality in AI-built React, Next.js, and TypeScript applications, and generates structured repair proposals for explicitly approved fixes. Standalone NoPretend runs locally and does not itself upload source code or reports.
 
 ---
 
@@ -70,7 +70,7 @@ nopretend doctor .
 
 ### Clone, Build, and Link Globally
 
-Requirements: **Node.js `>= 18.18.0`** and **Git**.
+Requirements: **Node.js `>= 22.0.0`** (verified on Node 22 and 24) and **Git**.
 
 ```bash
 git clone https://github.com/07adarsh1/NoPretend.git
@@ -123,7 +123,7 @@ When authorized against a non-production server URL, Playwright submits real syn
 ![NoPretend runtime verification screenshot and CLI proof](docs/assets/runtime-verification.png)
 
 ### 4. Repair Intelligence (`repair` / `repair-report`)
-Groups related findings and missing graph links into evidence-backed `PLAN_ONLY` proposals distinguishing `HYPOTHESIS` from `CORROBORATED_STATIC_AND_RUNTIME`. Sensitive domains (`AUTH_MODIFICATION`, `PAYMENT_INTEGRATION`, `DATABASE_MIGRATION`, etc.) require extra confirmation, approved edits execute inside isolated Git worktrees, and findings never mark `RESOLVED` when runtime checks are blocked:
+Groups related findings and missing graph links into structured, evidence-backed `PLAN_ONLY` repair proposals distinguishing `HYPOTHESIS` from `CORROBORATED_STATIC_AND_RUNTIME`. NoPretend does **not** contain its own hosted LLM or independently invent application fixes—compatible coding agents or developers review the proposal, supply explicit approval (plus confirmation for sensitive domains such as `AUTH_MODIFICATION`, `PAYMENT_INTEGRATION`, and `DATABASE_MIGRATION`), and NoPretend applies explicitly approved patches inside isolated Git worktrees while blocking `RESOLVED` verdicts until re-verification passes:
 
 ![NoPretend repair plan output](docs/assets/repair-plan.png)
 
@@ -185,7 +185,9 @@ flowchart LR
 
 ## Runtime Safety & Privacy
 
-- **Local-First Analysis:** Zero repository source files or findings leave your machine.
+- **Local Standalone Execution:** Standalone NoPretend analysis runs locally on your machine and does **not itself** upload repository source files, ASTs, or generated reports to external servers.
+- **External Coding-Agent Context:** When NoPretend is used inside an external coding agent (such as Codex, Claude Code, or Cursor), that coding-agent provider's own data handling and privacy policies govern repository content or reports that enter the agent's context.
+- **No Hosted Repair LLM:** NoPretend prepares structured repair proposals and applies explicitly approved patches; it does not send code to a built-in hosted LLM or autonomously synthesize unapproved fixes.
 - **No Shell String Execution:** Child processes for authorized server startup and Git worktree operations execute explicit commands/arguments with `shell: false`.
 - **Network & Environment Guards:** Loopback (`--allow-local`) and private LAN (`--allow-internal`) targets require opt-in flags; production targets and payment/deletion operations block mutations by default (`RUNTIME_BLOCKED`).
 - **Redaction & Trace Disclosure:** `Authorization`, `Cookie`, `Set-Cookie`, `x-api-key`, Bearer/JWT secrets, and sensitive query parameters are stripped from JSON/Markdown logs. **Binary Playwright `.zip` trace files are NOT sanitized (`tracesSanitized: false`)**—disable them with `--no-traces` when scanning sensitive apps.

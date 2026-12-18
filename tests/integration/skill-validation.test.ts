@@ -57,8 +57,8 @@ describe('Agent Skill validation (skills/nopretend/SKILL.md)', () => {
 
     // Accurate environment compatibility instructions matching package.json engines
     expect(raw).toContain('Node.js');
-    expect(raw).toContain('18.18.0');
-    expect(pkg.engines?.node).toContain('18.18.0');
+    expect(raw).toContain('22.0.0');
+    expect(pkg.engines?.node).toContain('22.0.0');
 
     // Positive and negative skill-triggering prompts documented
     expect(raw).toContain('### Positive Prompts');

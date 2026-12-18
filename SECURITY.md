@@ -2,7 +2,9 @@
 
 ## Local-First Privacy Guarantee
 
-NoPretend analyzes TypeScript, React, and Next.js source code 100% locally. It does **not** upload repository contents, ASTs, or findings to external AI APIs or hosted telemetry services.
+Standalone NoPretend analyzes TypeScript, React, and Next.js source code locally and does **not** itself upload repository contents, ASTs, or generated reports to external AI APIs or telemetry services.
+
+> **Coding-Agent Clarification:** When NoPretend is used alongside an external coding agent (such as Codex, Claude Code, or Cursor), that external agent provider's own data handling and retention policies apply whenever repository code or scan output enters the agent's context window.
 
 ## Runtime & Repair Safety Boundaries
 

@@ -6,8 +6,8 @@ Thank you for helping improve NoPretend. Contributions that tighten false-positi
 
 Requirements:
 
-- Node.js `>= 18.18.0`
-- npm `>= 9`
+- Node.js `>= 22.0.0` (LTS; verified on Node 22 and Node 24)
+- npm `>= 10`
 - Optional: `npx playwright install chromium` (only required for live runtime verification tests)
 
 ```bash
